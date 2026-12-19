@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" stroke="#333" fill="none"/>
+    </pattern>
+    <pattern id="shelf" width="32" height="40" patternUnits="userSpaceOnUse">
+      <rect x="2" y="2" width="28" height="36" fill="#373836" stroke="#83847e"/>
+    </pattern>
+  </defs>
+  <rect width="320" height="180" fill="#191a19"/>
+  <rect width="320" height="180" fill="url(#grid)"/>
+  <path fill="url(#shelf)" d="M32 40h96v40H32zM192 40h96v40h-96zM32 120h96v40H32zM192 120h96v40h-96z"/>
+  <path d="M18 139V100H160V20H290" fill="none" stroke="#ef8148" stroke-width="3" stroke-dasharray="6 4"/>
+  <circle cx="290" cy="20" r="6" fill="#ef8148"/>
+  <rect x="146" y="84" width="28" height="32" rx="6" fill="#f6f2e9"/>
+  <path d="M153 99l7-8 7 8" fill="none" stroke="#191a19" stroke-width="3"/>
+</svg>
