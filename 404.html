@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page not found · Sheelendra | Scripts</title>
+    <meta name="description" content="This page does not exist.">
+    <meta name="author" content="Sheelendra">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <meta name="theme-color" content="#0A0A09">
+    <meta name="color-scheme" content="dark light">
+    <!-- Classic script before the stylesheets, so it runs without waiting on them. -->
+    <script src="/assets/js/theme-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <!-- Inline so the page-transition opt-in exists before any file loads;
+         from a stylesheet, cached revisits render first and skip it. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="module" src="/assets/js/site.js"></script>
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/*.pdf" } }] },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/">Home</a>
+          <a class="editorial-link" href="/experience/">Experience</a>
+          <a class="editorial-link" href="/projects/">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <section class="container page-section not-found">
+        <header class="page-header">
+          <h1 class="page-title">Page not found</h1>
+        </header>
+        <p class="entry-summary">That address doesn’t lead anywhere. Try the <a class="accent-text" href="/">home page</a> or the <a class="accent-text" href="/projects/">project index</a>.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

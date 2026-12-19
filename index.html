@@ -1,61 +1,226 @@
 <!doctype html>
 <html lang="en" class="dark">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Sheelendra · Robotics &amp; Physical AI</title>
-
-    <meta
-      name="description"
-      content="Academic monograph and engineering portfolio of Sheelendra (sheelscripts): autonomous mobile robotics, embedded firmware, ROS 2 navigation, and physical AI from New Delhi."
-    />
-    <meta property="og:title" content="Sheelendra · Robotics &amp; Physical AI" />
-    <meta
-      property="og:description"
-      content="Autonomous warehouse robotics at Addverb, 6-DOF medical arm at INMAS DRDO, Rovexa ROS 2 navigation, Cureva multi-agent clinical AI, Aeronyx air quality intelligence, and custom STM32 hardware."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0A0A09" />
-
-    <link rel="icon" type="image/svg+xml" href="/assets/portfolio/icons/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('sheelendra-theme');
-          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
-          var root = document.documentElement;
-
-          if (theme === 'dark') {
-            root.classList.add('dark');
-            root.style.colorScheme = 'dark';
-          } else {
-            root.classList.remove('dark');
-            root.style.colorScheme = 'light';
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sheelendra | Scripts</title>
+    <meta name="description" content="Engineering portfolio of Sheelendra (sheelscripts): autonomous mobile robotics, embedded firmware, ROS 2 navigation, and physical AI from New Delhi.">
+    <meta name="author" content="Sheelendra">
+    <link rel="canonical" href="https://sheelscripts.dev/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sheelendra | Scripts">
+    <meta property="og:title" content="Sheelendra | Scripts">
+    <meta property="og:description" content="Autonomous warehouse robotics at Addverb, 6-DOF medical arm at INMAS DRDO, Rovexa ROS 2 navigation, Cureva multi-agent clinical AI, Aeronyx air quality intelligence, and custom STM32 hardware.">
+    <meta property="og:url" content="https://sheelscripts.dev/">
+    <meta property="og:image" content="https://sheelscripts.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Sheelendra | Scripts: robotics, embedded hardware and physical AI">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@sheelscripts">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://sheelscripts.dev/#website",
+            "url": "https://sheelscripts.dev/",
+            "name": "Sheelendra | Scripts",
+            "author": {
+              "@id": "https://sheelscripts.dev/#person"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://sheelscripts.dev/#person",
+            "name": "Sheelendra",
+            "alternateName": "sheelscripts",
+            "url": "https://sheelscripts.dev/",
+            "image": "https://sheelscripts.dev/assets/og-image.png",
+            "description": "Engineering portfolio of Sheelendra (sheelscripts): autonomous mobile robotics, embedded firmware, ROS 2 navigation, and physical AI from New Delhi.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "New Delhi",
+              "addressCountry": "IN"
+            },
+            "sameAs": [
+              "https://github.com/sheelscripts",
+              "https://linkedin.com/in/sheelscripts",
+              "https://x.com/sheelscripts"
+            ]
           }
-
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) {
-            meta.setAttribute('content', theme === 'dark' ? '#0A0A09' : '#F8F6F1');
+        ]
+      }
+    </script>
+    <meta name="theme-color" content="#0A0A09">
+    <meta name="color-scheme" content="dark light">
+    <!-- Classic script before the stylesheets, so it runs without waiting on them. -->
+    <script src="/assets/js/theme-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <!-- Inline so the page-transition opt-in exists before any file loads;
+         from a stylesheet, cached revisits render first and skip it. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="module" src="/assets/js/site.js"></script>
+    <link rel="modulepreload" href="/assets/js/warehouse.js">
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/*.pdf" } }] },
+            "eagerness": "moderate"
           }
-        } catch (error) {
-          /* Ignore storage errors in restricted browsing modes. */
-        }
-      })();
+        ]
+      }
     </script>
   </head>
-
   <body>
-    <div id="app"></div>
-    <script type="module" src="/js/main.js"></script>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/" aria-current="page">Home</a>
+          <a class="editorial-link" href="/experience/">Experience</a>
+          <a class="editorial-link" href="/projects/">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/" aria-current="page"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <div class="meta-bar">
+        <div class="container meta-bar-inner">
+          <span>Robotics &amp; Physical AI</span>
+          <span>New Delhi, India</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h1 class="hero-headline" id="hero-title">I solder the board and write the API that talks to it.</h1>
+            <div class="hero-intro">
+              <p class="hero-bio prose">I build things that move, sense, and occasionally refuse to listen. From custom STM32 boards in KiCad to ROS 2 navigation stacks and physical AI, I work on software where a bug shows up in the real world.</p>
+              <p class="hero-handle">Online, I go by <span class="accent-text">sheelscripts</span>.</p>
+            </div>
+            <div class="social-row">
+              <a class="social-icon-link" href="mailto:sheelscripts@gmail.com" data-component="copy-email" aria-label="Email sheelscripts@gmail.com" title="sheelscripts@gmail.com">
+                <svg class="icon icon--md copy-idle" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg><svg class="icon icon--md copy-done" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>
+              </a>
+              <a class="social-icon-link" href="https://github.com/sheelscripts" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg></a>
+              <a class="social-icon-link" href="https://linkedin.com/in/sheelscripts" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg></a>
+              <a class="social-icon-link" href="https://x.com/sheelscripts" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg></a>
+              <span class="social-divider" aria-hidden="true"></span>
+              <a class="social-icon-link social-icon-link--accent" href="/sheelendra_cv.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open CV (PDF)" title="Open CV (PDF)"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#file-text"></use></svg></a>
+            </div>
+          </div>
+
+          <figure class="warehouse" data-component="warehouse-floor">
+            <div class="floor-frame">
+              <canvas class="floor-canvas" tabindex="0" role="img" aria-label="Interactive top-down warehouse work cell showing an autonomous mobile robot, shelves, inbound and outbound conveyors, and a two-link robotic arm. Click or use arrow keys and Enter to send the robot."></canvas>
+            </div>
+            <figcaption>
+              <span class="floor-readout tabular-nums">
+                <span class="floor-status" data-ref="status">Waiting for a parcel</span>
+                <span data-ref="meta">Goal (9, 12) · Route 0.0 m</span>
+              </span>
+              <span class="floor-hint">
+                <span class="hint-pointer">Click the floor, or use the arrow keys and Enter, to send the robot.</span>
+                <span class="hint-touch">Tap the floor to send the robot there.</span>
+              </span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="overview-grid" aria-label="Highlights">
+          <div class="overview-column">
+            <div class="overview-header">
+              <h2 class="section-label">Experience</h2>
+              <a class="overview-more editorial-link" href="/experience/">View experience <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+            </div>
+            <ul class="snapshot-list">
+              <li class="snapshot-item">
+                <a class="snapshot-link" href="/experience/addverb/">
+                  <span class="snapshot-top">
+                    <span class="snapshot-title">Addverb</span>
+                    <span class="snapshot-period tabular-nums">Aug – Oct 2026</span>
+                  </span>
+                  <span class="snapshot-summary">Traced false LiDAR alarms to reflections from the robot’s own antenna.</span>
+                </a>
+              </li>
+              <li class="snapshot-item">
+                <a class="snapshot-link" href="/experience/inmas-drdo/">
+                  <span class="snapshot-top">
+                    <span class="snapshot-title">INMAS, DRDO</span>
+                    <span class="snapshot-period tabular-nums">Jul – Aug 2025</span>
+                  </span>
+                  <span class="snapshot-summary">Built a six-joint arm and the Android app that controls it.</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="overview-column">
+            <div class="overview-header">
+              <h2 class="section-label">Projects</h2>
+              <a class="overview-more editorial-link" href="/projects/">View all projects <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+            </div>
+            <ul class="snapshot-list">
+              <li class="snapshot-item">
+                <a class="snapshot-link" href="/projects/rovexa/">
+                  <span class="snapshot-top">
+                    <span class="snapshot-title">Rovexa</span>
+                    <span class="snapshot-period tabular-nums">Nov 2026</span>
+                  </span>
+                  <span class="snapshot-summary">Mobile robot that finds a new route when it loses its place.</span>
+                </a>
+              </li>
+              <li class="snapshot-item">
+                <a class="snapshot-link" href="/projects/cureva/">
+                  <span class="snapshot-top">
+                    <span class="snapshot-title">Cureva</span>
+                    <span class="snapshot-period tabular-nums">Jun 2026</span>
+                  </span>
+                  <span class="snapshot-summary">Doctors dictate in Hindi or Hinglish; Cureva writes the notes.</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
   </body>
 </html>

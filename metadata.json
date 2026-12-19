@@ -1,6 +1,0 @@
-{
-  "name": "Sheelendra — Robotics & Physical AI",
-  "description": "Academic monograph and interactive engineering portfolio for Sheelendra (sheelscripts), covering autonomous mobile robotics, embedded hardware, ROS 2 navigation, and physical AI.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

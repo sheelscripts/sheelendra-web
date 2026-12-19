@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rovexa · Sheelendra | Scripts</title>
+    <meta name="description" content="A ROS 2 monitor that detects lost localization, holds the delivery goal, and replans autonomously.">
+    <meta name="author" content="Sheelendra">
+    <link rel="canonical" href="https://sheelscripts.dev/projects/rovexa/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sheelendra | Scripts">
+    <meta property="og:title" content="Rovexa · Sheelendra | Scripts">
+    <meta property="og:description" content="A ROS 2 monitor that detects lost localization, holds the delivery goal, and replans autonomously.">
+    <meta property="og:url" content="https://sheelscripts.dev/projects/rovexa/">
+    <meta property="og:image" content="https://sheelscripts.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Sheelendra | Scripts: robotics, embedded hardware and physical AI">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@sheelscripts">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <meta name="theme-color" content="#0A0A09">
+    <meta name="color-scheme" content="dark light">
+    <!-- Classic script before the stylesheets, so it runs without waiting on them. -->
+    <script src="/assets/js/theme-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <!-- Inline so the page-transition opt-in exists before any file loads;
+         from a stylesheet, cached revisits render first and skip it. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="module" src="/assets/js/site.js"></script>
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/*.pdf" } }] },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/">Home</a>
+          <a class="editorial-link" href="/experience/">Experience</a>
+          <a class="editorial-link" href="/projects/" aria-current="true">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/" aria-current="true"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <article class="container detail-page">
+        <a class="back-link editorial-link" data-component="back-link" href="/projects/"><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"></use></svg> Back to Projects</a>
+
+        <header class="detail-header">
+          <p class="detail-meta"><span class="tabular-nums">Robotics</span> · <span>Nov 2026</span></p>
+          <h1 class="detail-title">Rovexa</h1>
+          <p class="detail-subtitle">Self-Recovering Autonomous Warehouse Navigation</p>
+          <div class="detail-buttons">
+            <a class="btn btn-outline" href="https://github.com/sheelscripts/rovexa" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+          </div>
+        </header>
+
+        <div class="detail-hero" style="--vt-name: media-rovexa">
+          <img class="media-img media-img--contain media-img--schematic" src="/assets/images/projects/warehouse.svg" alt="Schematic illustration of a mobile robot rerouting around warehouse shelving corridors" width="800" height="500" fetchpriority="high" decoding="async">
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-prose">
+            <section>
+              <h2 class="detail-label">Overview</h2>
+              <p class="detail-overview prose">Full-scale warehouse mobile robots (1.8 m × 1.3 m) often abandon active missions or clip shelving corners when AMCL localization drifts. Rovexa implements a supervisory ROS 2 localization monitor that decouples failure recovery from goal state.</p>
+            </section>
+            <section>
+              <h2 class="detail-label">Architecture &amp; Highlights</h2>
+              <ol class="detail-points">
+                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Eight-direction map-consistency check comparing real-time obstacle geometry against static occupancy grids.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Five-strike debounce filter preventing unnecessary stops from transient occlusions or moving warehouse personnel.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Stateful recovery loop that halts motion, preserves the original delivery goal, executes global relocalization, and resumes navigation through Nav2.</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <aside class="detail-sidebar">
+            <div>
+              <h2 class="detail-label">Outcome</h2>
+              <p class="detail-impact">Autonomous goal-retaining recovery in simulated narrow-aisle warehouses.</p>
+            </div>
+            <div class="detail-sidebar-stack">
+              <h2 class="detail-label">Stack</h2>
+              <p class="detail-stack">ROS 2 Jazzy · Nav2 · AMCL · Gazebo Harmonic · URDF</p>
+            </div>
+          </aside>
+        </div>
+
+        <nav class="next-nav" aria-label="Next entry">
+          <a class="next-card" href="/projects/cureva/">
+            <span class="next-card-label">Next <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></span>
+            <span class="next-card-title">Cureva</span>
+          </a>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

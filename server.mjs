@@ -3,16 +3,20 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.join(rootDir, 'dist');
+// Local preview server. The repository root is the site: every page is a
+// folder with an index.html, so any static host can serve it as-is.
+const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 
 const MIME_TYPES = {
+  '.mjs': 'text/javascript; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -34,16 +38,8 @@ const CACHEABLE_EXTENSIONS = new Set([
   '.woff2',
 ]);
 
-function sendFile(req, res, filePath) {
-  let stats;
-  try {
-    stats = fs.statSync(filePath);
-  } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Not found');
-    return;
-  }
-
+function sendFile(req, res, filePath, status = 200) {
+  const stats = fs.statSync(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const etag = `"${stats.size.toString(16)}-${Math.floor(stats.mtimeMs).toString(16)}"`;
@@ -53,8 +49,9 @@ function sendFile(req, res, filePath) {
     : 'no-cache';
 
   if (
-    req.headers['if-none-match'] === etag ||
-    req.headers['if-modified-since'] === lastModified
+    status === 200 &&
+    (req.headers['if-none-match'] === etag ||
+      req.headers['if-modified-since'] === lastModified)
   ) {
     res.writeHead(304, {
       ETag: etag,
@@ -65,7 +62,7 @@ function sendFile(req, res, filePath) {
     return;
   }
 
-  res.writeHead(200, {
+  res.writeHead(status, {
     'Content-Type': contentType,
     'Content-Length': stats.size,
     ETag: etag,
@@ -95,32 +92,25 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Prevent path traversal outside dist/
-  const relativePath = decodedPath.replace(/^\/+/, '');
-  const resolved = path.resolve(distDir, relativePath);
+  // Block path traversal and dotfiles (.git, .env, ...).
+  const resolved = path.resolve(siteDir, decodedPath.replace(/^\/+/, ''));
+  const insideSite = resolved === siteDir || resolved.startsWith(siteDir + path.sep);
 
-  if (resolved !== distDir && !resolved.startsWith(distDir + path.sep)) {
+  if (!insideSite || decodedPath.split('/').some((part) => part.startsWith('.'))) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
   }
 
-  if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
-    sendFile(req, res, resolved);
-    return;
-  }
+  // /projects and /projects/ both serve projects/index.html.
+  const candidates = [resolved, path.join(resolved, 'index.html')];
+  const file = candidates.find((candidate) => fs.statSync(candidate, { throwIfNoEntry: false })?.isFile());
 
-  // SPA history fallback for clean routes (/experience, /projects/:id, /about)
-  if (!path.extname(decodedPath)) {
-    const fallback = path.join(distDir, 'index.html');
-    if (fs.existsSync(fallback)) {
-      sendFile(req, res, fallback);
-      return;
-    }
+  if (file) {
+    sendFile(req, res, file);
+  } else {
+    sendFile(req, res, path.join(siteDir, '404.html'), 404);
   }
-
-  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('Not found');
 });
 
 server.listen(port, host, () => {
