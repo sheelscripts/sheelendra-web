@@ -16,7 +16,7 @@
   --accent-soft: rgba(166, 60, 14, 0.08);
   --header-bg: rgba(248, 246, 241, 0.9);
 
-  --container-width: 960px;
+  --container-width: 1024px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -890,9 +890,10 @@ ul {
 }
 
 .entry-title {
-  font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
   color: var(--text);
 }
 
@@ -1401,7 +1402,7 @@ ul {
 
   .entry-row {
     grid-template-columns: repeat(12, 1fr);
-    align-items: center;
+    align-items: start;
     gap: 28px;
   }
 
@@ -1447,13 +1448,14 @@ ul {
   }
 
   .hero-section {
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: minmax(0, 370px) minmax(0, 480px);
+    justify-content: space-between;
     gap: 40px;
     padding-block: 48px;
   }
 
   .hero-copy {
-    grid-column: span 5;
+    grid-column: auto;
     display: block;
   }
 
@@ -1480,7 +1482,8 @@ ul {
   }
 
   .hero-canvas-slot {
-    grid-column: span 7;
+    grid-column: auto;
+    width: 100%;
   }
 
   .overview-grid {
