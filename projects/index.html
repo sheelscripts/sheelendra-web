@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Projects · Sheelendra</title>
+    <meta name="description" content="Robotics, hardware, and AI systems projects by Sheelendra.">
+    <meta name="theme-color" content="#0A0A09">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/theme-init.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/">Home</a>
+          <a class="editorial-link" href="/experience/">Experience</a>
+          <a class="editorial-link" href="/projects/" aria-current="page">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/" aria-current="page"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <section class="container page-section projects-page">
+        <header class="page-header page-header--split">
+          <h1 class="page-title">Projects</h1>
+          <fieldset class="filter-tabs">
+            <legend class="sr-only">Filter projects by domain</legend>
+            <label class="filter-tab"><input type="radio" name="category" value="all" checked>All</label>
+            <label class="filter-tab"><input type="radio" name="category" value="robotics">Robotics</label>
+            <label class="filter-tab"><input type="radio" name="category" value="hardware">Hardware</label>
+            <label class="filter-tab"><input type="radio" name="category" value="ai-systems">AI &amp; Systems</label>
+          </fieldset>
+        </header>
+        <div class="entry-list">
+          <article class="entry-row" data-category="robotics">
+            <a class="entry-media" href="/projects/rovexa/" aria-label="Read details for Rovexa">
+              <img class="media-img media-img--contain media-img--schematic" src="/assets/images/projects/warehouse.svg" alt="Schematic illustration of a mobile robot rerouting around warehouse shelving corridors" width="800" height="500" loading="lazy" decoding="async">
+            </a>
+            <div class="entry-body">
+              <h2 class="entry-title"><a href="/projects/rovexa/">Rovexa</a></h2>
+              <p class="entry-meta">Robotics · <span class="tabular-nums">Nov 2026</span></p>
+              <p class="entry-summary prose">A ROS 2 monitor that detects lost localization, holds the delivery goal, and replans autonomously.</p>
+              <div class="entry-actions">
+                <a class="entry-primary-link editorial-link" href="/projects/rovexa/">Read details <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://github.com/sheelscripts/rovexa" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry-row" data-category="ai-systems">
+            <a class="entry-media" href="/projects/cureva/" aria-label="Read details for Cureva">
+              <img class="media-img" src="/assets/images/projects/cureva.png" alt="Cureva clinical dictation and AI triage workspace interface" width="640" height="384" loading="lazy" decoding="async">
+            </a>
+            <div class="entry-body">
+              <h2 class="entry-title"><a href="/projects/cureva/">Cureva</a></h2>
+              <p class="entry-meta">AI &amp; Systems · <span class="tabular-nums">Jun 2026</span></p>
+              <p class="entry-summary prose">Doctors dictate in Hindi or Hinglish; eight AI agents turn consultations into grounded clinical notes.</p>
+              <div class="entry-actions">
+                <a class="entry-primary-link editorial-link" href="/projects/cureva/">Read details <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://cureva-ai.vercel.app" target="_blank" rel="noopener noreferrer">Live demo <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://github.com/sheelscripts/cureva" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry-row" data-category="ai-systems">
+            <a class="entry-media" href="/projects/aeronyx/" aria-label="Read details for Aeronyx">
+              <img class="media-img" src="/assets/images/projects/aeronyx.png" alt="Aeronyx ward-wise air quality heatmap dashboard covering Delhi municipal zones" width="640" height="383" loading="lazy" decoding="async">
+            </a>
+            <div class="entry-body">
+              <h2 class="entry-title"><a href="/projects/aeronyx/">Aeronyx</a></h2>
+              <p class="entry-meta">AI &amp; Systems · <span class="tabular-nums">Mar 2026</span></p>
+              <p class="entry-summary prose">Live ESP32 air-quality telemetry, plume source tracing, and 72-hour forecasts across 250 Delhi wards.</p>
+              <div class="entry-actions">
+                <a class="entry-primary-link editorial-link" href="/projects/aeronyx/">Read details <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://aero-nyx.vercel.app" target="_blank" rel="noopener noreferrer">Live demo <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://github.com/sheelscripts/aeronyx" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry-row" data-category="hardware">
+            <a class="entry-media" href="/projects/stm32/" aria-label="Read details for STM32 Controller Board">
+              <img class="media-img media-img--contain media-img--board" src="/assets/images/projects/stm32-3d.png" alt="Three-dimensional KiCad render of the custom two-layer STM32F103 PCB showing UART, SWD, USB, and I2C headers" width="640" height="443" loading="lazy" decoding="async">
+            </a>
+            <div class="entry-body">
+              <h2 class="entry-title"><a href="/projects/stm32/">STM32 Controller Board</a></h2>
+              <p class="entry-meta">Hardware · <span class="tabular-nums">Jan 2026</span></p>
+              <p class="entry-summary prose">Two-layer STM32F103 board routed in KiCad and signal-verified on the bench with an oscilloscope.</p>
+              <div class="entry-actions">
+                <a class="entry-primary-link editorial-link" href="/projects/stm32/">Read details <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://github.com/sheelscripts/STM32" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry-row" data-category="ai-systems">
+            <a class="entry-media" href="/projects/acm/" aria-label="Read details for ACM Chapter Platform">
+              <img class="media-img" src="/assets/images/projects/acm-website.png" alt="GGSIPU EDC ACM Student Chapter website announcing the ACM Emerging Chapter Award honourable mention" width="640" height="384" loading="lazy" decoding="async">
+            </a>
+            <div class="entry-body">
+              <h2 class="entry-title"><a href="/projects/acm/">ACM Chapter Platform</a></h2>
+              <p class="entry-meta">AI &amp; Systems · <span class="tabular-nums">Nov 2025</span></p>
+              <p class="entry-summary prose">Student chapter website and automated release pipeline that cut deployment time by 35%.</p>
+              <div class="entry-actions">
+                <a class="entry-primary-link editorial-link" href="/projects/acm/">Read details <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                <a class="entry-secondary-link editorial-link" href="https://usar.acm.org" target="_blank" rel="noopener noreferrer">Live demo <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

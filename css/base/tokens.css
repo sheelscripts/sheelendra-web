@@ -1,0 +1,51 @@
+/* Design tokens. "Paper" is the light theme, "Obsidian" (.dark) the dark one. */
+
+:root {
+  --font-main: "Newsreader", Georgia, "Times New Roman", serif;
+
+  --bg: #F8F6F1;
+  --surface: #F1EEE7;
+  --surface-subtle: #ECE8DF;
+  --text: #161512;
+  --text-soft: #47443D;
+  --muted: #6C685E;
+  --border: #CFC9BC;
+  --border-faint: color-mix(in srgb, var(--border) 65%, transparent);
+  --accent: #A63C0E;
+  --accent-soft: rgb(166 60 14 / 0.08);
+  --header-bg: rgb(248 246 241 / 0.9);
+  --board-bg: #AEB3C7;
+  --schematic-bg: #191A19;
+
+  --header-height: 64px;
+  --container-width: 1024px;
+  --gutter: 24px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #0A0A09;
+  --surface: #141412;
+  --surface-subtle: #11110F;
+  --text: #F5F1E8;
+  --text-soft: #C6C2B8;
+  --muted: #908C82;
+  --border: #2A2924;
+  --accent: #E07A47;
+  --accent-soft: rgb(224 122 71 / 0.1);
+  --header-bg: rgb(10 10 9 / 0.9);
+  --board-bg: #1A1B19;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+  }
+}

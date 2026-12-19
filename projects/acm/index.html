@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACM Chapter Platform · Sheelendra</title>
+    <meta name="description" content="Student chapter website and automated release pipeline that cut deployment time by 35%.">
+    <meta name="theme-color" content="#0A0A09">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/theme-init.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/">Home</a>
+          <a class="editorial-link" href="/experience/">Experience</a>
+          <a class="editorial-link" href="/projects/" aria-current="true">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/" aria-current="true"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <article class="container detail-page">
+        <a class="back-link editorial-link" href="/projects/"><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"></use></svg> Back to Projects</a>
+
+        <header class="detail-header">
+          <p class="detail-meta"><span class="tabular-nums">AI &amp; Systems</span> · <span>Nov 2025</span></p>
+          <h1 class="detail-title">ACM Chapter Platform</h1>
+          <p class="detail-subtitle">University Chapter Web Infrastructure &amp; CI/CD</p>
+          <div class="detail-buttons">
+            <a class="btn btn-primary" href="https://usar.acm.org" target="_blank" rel="noopener noreferrer">Live demo <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+          </div>
+        </header>
+
+        <div class="detail-hero">
+          <img class="media-img" src="/assets/images/projects/acm-website.png" alt="GGSIPU EDC ACM Student Chapter website announcing the ACM Emerging Chapter Award honourable mention" width="640" height="384" fetchpriority="high" decoding="async">
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-prose">
+            <section>
+              <h2 class="detail-label">Overview</h2>
+              <p class="detail-overview prose">Designed and shipped a durable digital presence supporting events, officer directories, publications, and automated deployments for the university computing chapter.</p>
+            </section>
+            <section>
+              <h2 class="detail-label">Architecture &amp; Highlights</h2>
+              <ol class="detail-points">
+                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Built responsive, maintainable chapter infrastructure in React and Next.js at usar.acm.org.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Automated testing and release workflows via CI/CD, reducing feature deployment turnaround by 35%.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Supported the chapter’s ACM Emerging Chapter Award (Honourable Mention) recognition at IIT Hyderabad.</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <aside class="detail-sidebar">
+            <div>
+              <h2 class="detail-label">Outcome</h2>
+              <p class="detail-impact">35% faster releases; ACM Emerging Chapter Award honourable mention.</p>
+            </div>
+            <div class="detail-sidebar-stack">
+              <h2 class="detail-label">Stack</h2>
+              <p class="detail-stack">React · Next.js · GitHub Actions · CI/CD · TypeScript</p>
+            </div>
+          </aside>
+        </div>
+
+        <nav class="next-nav" aria-label="Next entry">
+          <a class="next-card" href="/projects/rovexa/">
+            <span class="next-card-label">Next <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></span>
+            <span class="next-card-title">Rovexa</span>
+          </a>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

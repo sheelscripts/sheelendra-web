@@ -1,0 +1,57 @@
+.about-group {
+  margin-top: 40px;
+}
+
+.about-group-list {
+  margin-top: 12px;
+
+  & .entry-row {
+    padding-block: 36px;
+  }
+}
+
+.skills-section {
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.skills-list {
+  margin-top: 16px;
+  border-block: 1px solid var(--border);
+}
+
+.skills-row {
+  display: grid;
+  gap: 6px;
+  padding-block: 16px;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: 4fr 8fr;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 3fr 9fr;
+    gap: 24px;
+  }
+}
+
+.skills-domain {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.skills-items {
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.not-found .entry-summary {
+  margin-top: 24px;
+}

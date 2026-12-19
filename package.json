@@ -1,16 +1,14 @@
 {
-  "name": "react-example",
+  "name": "sheelendra-web",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Static portfolio site: HTML pages, layered CSS, and native ES modules. No build step.",
   "scripts": {
-    "dev": "node scripts/build.mjs && node server.mjs",
-    "build": "node scripts/build.mjs",
     "start": "node server.mjs",
-    "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "dev": "node server.mjs"
   },
-  "devDependencies": {
-    "typescript": "^7.0.2"
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aeronyx · Sheelendra</title>
+    <meta name="description" content="Live ESP32 air-quality telemetry, plume source tracing, and 72-hour forecasts across 250 Delhi wards.">
+    <meta name="theme-color" content="#0A0A09">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/theme-init.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/">Home</a>
+          <a class="editorial-link" href="/experience/">Experience</a>
+          <a class="editorial-link" href="/projects/" aria-current="true">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/" aria-current="true"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <article class="container detail-page">
+        <a class="back-link editorial-link" href="/projects/"><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"></use></svg> Back to Projects</a>
+
+        <header class="detail-header">
+          <p class="detail-meta"><span class="tabular-nums">AI &amp; Systems</span> · <span>Mar 2026</span></p>
+          <h1 class="detail-title">Aeronyx</h1>
+          <p class="detail-subtitle">Urban Atmospheric Intelligence &amp; Plume Tracing</p>
+          <div class="detail-buttons">
+            <a class="btn btn-primary" href="https://aero-nyx.vercel.app" target="_blank" rel="noopener noreferrer">Live demo <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+            <a class="btn btn-outline" href="https://github.com/sheelscripts/aeronyx" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+          </div>
+        </header>
+
+        <div class="detail-hero">
+          <img class="media-img" src="/assets/images/projects/aeronyx.png" alt="Aeronyx ward-wise air quality heatmap dashboard covering Delhi municipal zones" width="640" height="383" fetchpriority="high" decoding="async">
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-prose">
+            <section>
+              <h2 class="detail-label">Overview</h2>
+              <p class="detail-overview prose">An end-to-end hardware-to-policy atmospheric platform integrating distributed gas and particulate sensors with physics-informed dispersion modeling and machine-learning forecasting.</p>
+            </section>
+            <section>
+              <h2 class="detail-label">Architecture &amp; Highlights</h2>
+              <ol class="detail-points">
+                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Custom ESP32 telemetry nodes sampling PM2.5, CO, NO2, and TVOC with live ingestion to a Next.js geospatial heatmap across 250 wards and 12 zones.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Wind-vector source attribution using Gaussian plume inversion paired with three ML models including a 72-hour AQI forecaster.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Ranked #1 in the AQI category and selected by the Delhi Government for parliamentary discussion on citywide rollout.</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <aside class="detail-sidebar">
+            <div>
+              <h2 class="detail-label">Outcome</h2>
+              <p class="detail-impact">Ranked #1 in AQI category; selected for Delhi Government policy review.</p>
+            </div>
+            <div class="detail-sidebar-stack">
+              <h2 class="detail-label">Stack</h2>
+              <p class="detail-stack">ESP32 · Python · XGBoost · Gaussian Plume · Next.js · Leaflet</p>
+            </div>
+          </aside>
+        </div>
+
+        <nav class="next-nav" aria-label="Next entry">
+          <a class="next-card" href="/projects/stm32/">
+            <span class="next-card-label">Next <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></span>
+            <span class="next-card-title">STM32 Controller Board</span>
+          </a>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

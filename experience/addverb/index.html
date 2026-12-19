@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mobile Robotics Trainee · Sheelendra</title>
+    <meta name="description" content="Fixed false LiDAR obstacle alerts on the Zota AMR, corrected trolley-docking drift, and cut software update downloads from 6 GB to 383 MB.">
+    <meta name="theme-color" content="#0A0A09">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/theme-init.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">Sheelendra</a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="editorial-link" href="/">Home</a>
+          <a class="editorial-link" href="/experience/" aria-current="true">Experience</a>
+          <a class="editorial-link" href="/projects/">Projects</a>
+          <a class="editorial-link" href="/about/">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
+            <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
+            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+          </button>
+          <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
+            <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" popover aria-label="Mobile">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="/"><span>Home</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/experience/" aria-current="true"><span>Experience</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/projects/"><span>Projects</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+          <li><a class="mobile-nav-link" href="/about/"><span>About</span><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="site-main">
+      <article class="container detail-page">
+        <a class="back-link editorial-link" href="/experience/"><svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"></use></svg> Back to Experience</a>
+
+        <header class="detail-header">
+          <p class="detail-meta"><span class="tabular-nums">Aug – Oct 2026</span> · <span>Noida, India</span></p>
+          <h1 class="detail-title">Mobile Robotics Trainee</h1>
+          <p class="detail-subtitle">Addverb Technologies</p>
+          <div class="detail-buttons">
+            <a class="btn btn-outline" href="https://addverb.ai/" target="_blank" rel="noopener noreferrer">Addverb Technologies <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+          </div>
+        </header>
+
+        <div class="detail-hero">
+          <img class="media-img" src="/assets/images/experience/addverb.jpg" alt="Autonomous mobile robots and assembly stations on the Addverb Technologies floor" width="961" height="600" fetchpriority="high" decoding="async">
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-prose">
+            <section>
+              <h2 class="detail-label">Overview</h2>
+              <p class="detail-overview prose">Worked directly on Zota, an autonomous mobile robot engineered for industrial trolley transport. Addressed perception, control-frame alignment, fleet communication, and production deployment pipelines across live factory hardware.</p>
+            </section>
+            <section>
+              <h2 class="detail-label">Contributions</h2>
+              <ol class="detail-points">
+                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Traced recurring false path-blocked faults to specular laser reflections off Zota’s own antenna geometry and adjusted sensor filtering.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Built VPL docking sequences for trolley, charger, and AprilTag alignment; corrected map-frame drift and eliminated collisions during undocking maneuvers.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Tuned dual Hokuyo LiDAR safety zones and dual-mode Nav2 collision polygons covering both hitched and unhitched kinematics.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">04</span><span class="prose">Onboarded Zota to the Fleet Management System over TCP Comms V2 and engineered balenaEngine delta OTA CI/CD pipelines, reducing a 6 GB full image release to 383 MB (94% less transfer).</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <aside class="detail-sidebar">
+            <div>
+              <h2 class="detail-label">Outcome</h2>
+              <p class="detail-impact">6 GB → 383 MB · Delta OTA update</p>
+            </div>
+            <div class="detail-sidebar-stack">
+              <h2 class="detail-label">Stack</h2>
+              <p class="detail-stack">ROS 2 · Nav2 · Hokuyo LiDAR · AprilTag · balenaEngine</p>
+            </div>
+          </aside>
+        </div>
+
+        <nav class="next-nav" aria-label="Next entry">
+          <a class="next-card" href="/experience/inmas-drdo/">
+            <span class="next-card-label">Next <svg class="icon icon--sm" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></span>
+            <span class="next-card-title">INMAS, DRDO</span>
+          </a>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span data-current-year>2026</span> Sheelendra</p>
+        <a class="footer-email" href="mailto:sheelscripts@gmail.com">sheelscripts@gmail.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

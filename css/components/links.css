@@ -1,0 +1,71 @@
+/* Underline-on-hover text links and solid / outline buttons. */
+
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 280ms var(--ease-out);
+  }
+
+  &:hover::after,
+  &[aria-current]::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    opacity 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.btn-primary {
+  background-color: var(--text);
+  color: var(--bg);
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.btn-outline {
+  border-color: var(--border);
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.back-link {
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 180ms var(--ease-out);
+
+  &:hover {
+    color: var(--text);
+  }
+}

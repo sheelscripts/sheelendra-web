@@ -1,0 +1,59 @@
+/* Interactive warehouse canvas on the home page (js/simulation). */
+
+.warehouse {
+  min-width: 0;
+}
+
+.floor-frame {
+  aspect-ratio: 20 / 14;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.floor-canvas {
+  width: 100%;
+  height: 100%;
+  outline-offset: 2px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.floor-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.floor-status {
+  color: var(--text);
+}
+
+.floor-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hint-pointer {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
+}

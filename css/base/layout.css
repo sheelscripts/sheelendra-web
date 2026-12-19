@@ -1,0 +1,54 @@
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-main {
+  flex: 1 0 auto;
+}
+
+.page-section {
+  padding-block: 48px;
+
+  @media (min-width: 768px) {
+    padding-block: 64px;
+  }
+}
+
+.page-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+
+  /* Lists draw their own top rule on every row. */
+  &:has(+ .entry-list) {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    padding-bottom: 28px;
+  }
+}
+
+.page-header--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 16px;
+}
+
+.page-title {
+  font-size: clamp(2.6rem, 5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
