@@ -3,20 +3,81 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sheelendra · Robotics &amp; Physical AI</title>
+    <title>Sheelendra | Scripts</title>
     <meta name="description" content="Engineering portfolio of Sheelendra (sheelscripts): autonomous mobile robotics, embedded firmware, ROS 2 navigation, and physical AI from New Delhi.">
-    <meta name="theme-color" content="#0A0A09">
-    <meta property="og:title" content="Sheelendra · Robotics &amp; Physical AI">
-    <meta property="og:description" content="Autonomous warehouse robotics at Addverb, 6-DOF medical arm at INMAS DRDO, Rovexa ROS 2 navigation, Cureva multi-agent clinical AI, Aeronyx air quality intelligence, and custom STM32 hardware.">
+    <meta name="author" content="Sheelendra">
+    <link rel="canonical" href="https://sheelscripts.dev/">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sheelendra | Scripts">
+    <meta property="og:title" content="Sheelendra | Scripts">
+    <meta property="og:description" content="Autonomous warehouse robotics at Addverb, 6-DOF medical arm at INMAS DRDO, Rovexa ROS 2 navigation, Cureva multi-agent clinical AI, Aeronyx air quality intelligence, and custom STM32 hardware.">
+    <meta property="og:url" content="https://sheelscripts.dev/">
+    <meta property="og:image" content="https://sheelscripts.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Sheelendra | Scripts: robotics, embedded hardware and physical AI">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@sheelscripts">
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://sheelscripts.dev/#website",
+            "url": "https://sheelscripts.dev/",
+            "name": "Sheelendra | Scripts",
+            "author": {
+              "@id": "https://sheelscripts.dev/#person"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://sheelscripts.dev/#person",
+            "name": "Sheelendra",
+            "alternateName": "sheelscripts",
+            "url": "https://sheelscripts.dev/",
+            "image": "https://sheelscripts.dev/assets/og-image.png",
+            "description": "Engineering portfolio of Sheelendra (sheelscripts): autonomous mobile robotics, embedded firmware, ROS 2 navigation, and physical AI from New Delhi.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "New Delhi",
+              "addressCountry": "IN"
+            },
+            "sameAs": [
+              "https://github.com/sheelscripts",
+              "https://linkedin.com/in/sheelscripts",
+              "https://x.com/sheelscripts"
+            ]
+          }
+        ]
+      }
+    </script>
+    <meta name="theme-color" content="#0A0A09">
+    <meta name="color-scheme" content="dark light">
+    <!-- Classic script before the stylesheets, so it runs without waiting on them. -->
+    <script src="/assets/js/theme-init.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
-    <link rel="stylesheet" href="/css/main.css">
-    <script src="/js/theme-init.js"></script>
-    <script type="module" src="/js/main.js"></script>
+    <!-- Inline so the page-transition opt-in exists before any file loads;
+         from a stylesheet, cached revisits render first and skip it. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="module" src="/assets/js/site.js"></script>
+    <link rel="modulepreload" href="/assets/js/warehouse.js">
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/*.pdf" } }] },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -70,9 +131,9 @@
               <p class="hero-handle">Online, I go by <span class="accent-text">sheelscripts</span>.</p>
             </div>
             <div class="social-row">
-              <button class="social-icon-link" type="button" data-component="copy-email" data-email="sheelscripts@gmail.com" aria-label="Copy email sheelscripts@gmail.com" title="sheelscripts@gmail.com">
+              <a class="social-icon-link" href="mailto:sheelscripts@gmail.com" data-component="copy-email" aria-label="Email sheelscripts@gmail.com" title="sheelscripts@gmail.com">
                 <svg class="icon icon--md copy-idle" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg><svg class="icon icon--md copy-done" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>
-              </button>
+              </a>
               <a class="social-icon-link" href="https://github.com/sheelscripts" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg></a>
               <a class="social-icon-link" href="https://linkedin.com/in/sheelscripts" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg></a>
               <a class="social-icon-link" href="https://x.com/sheelscripts" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg class="icon icon--md" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg></a>

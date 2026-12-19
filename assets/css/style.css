@@ -1,0 +1,1906 @@
+/*
+ * Site stylesheet. One file, ordered by cascade layer: later layers win
+ * regardless of selector specificity, so utilities and accessibility
+ * overrides never need !important battles with page styles.
+ */
+@layer tokens, reset, base, layout, components, pages, utilities;
+
+/* ======================================================================
+   Tokens
+   ====================================================================== */
+
+@layer tokens {
+
+/* Design tokens. "Paper" is the light theme, "Obsidian" (.dark) the dark one. */
+
+:root {
+  --font-main: "Newsreader", Georgia, "Times New Roman", serif;
+
+  --bg: #F8F6F1;
+  --surface: #F1EEE7;
+  --surface-subtle: #ECE8DF;
+  --text: #161512;
+  --text-soft: #47443D;
+  --muted: #6C685E;
+  --border: #CFC9BC;
+  --border-faint: color-mix(in srgb, var(--border) 65%, transparent);
+  --accent: #A63C0E;
+  --accent-soft: rgb(166 60 14 / 0.08);
+  --header-bg: rgb(248 246 241 / 0.78);
+  --shadow: rgb(22 21 18 / 0.18);
+  --board-bg: #AEB3C7;
+  --schematic-bg: #191A19;
+
+  --header-height: 64px;
+  --container-width: 1024px;
+  --gutter: 24px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Multiplies every entrance duration and delay; page switches lower it. */
+  --pace: 1;
+
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #0A0A09;
+  --surface: #141412;
+  --surface-subtle: #11110F;
+  --text: #F5F1E8;
+  --text-soft: #C6C2B8;
+  --muted: #908C82;
+  --border: #2A2924;
+  --accent: #E07A47;
+  --accent-soft: rgb(224 122 71 / 0.1);
+  --header-bg: rgb(10 10 9 / 0.78);
+  --shadow: rgb(0 0 0 / 0.6);
+  --board-bg: #1A1B19;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+  }
+}
+
+/* Higher contrast: darker secondary text and visible rules in both themes. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-soft: #2E2C27;
+    --muted: #4A473F;
+    --border: #8C8679;
+  }
+
+  :root.dark {
+    --text-soft: #E2DED4;
+    --muted: #BDB9AF;
+    --border: #66635A;
+  }
+}
+
+}
+
+/* ======================================================================
+   Reset
+   ====================================================================== */
+
+@layer reset {
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+dt,
+figure,
+fieldset {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+}
+
+/* ======================================================================
+   Base
+   ====================================================================== */
+
+@layer base {
+
+/* Document defaults, motion primitives and page transitions. */
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+  font-optical-sizing: auto;
+  scrollbar-color: var(--border) transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--text);
+  caret-color: var(--accent);
+}
+
+.dark body {
+  letter-spacing: 0.008em;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/*
+ * Shared entrance motion. Each page sets its own timeline: the title leads
+ * and travels furthest (--rise), supporting content follows with less.
+ * Every timing is multiplied by --pace: full length on a fresh load, faster
+ * after a page switch, and skipped by elements the image morph carries
+ * (see the [data-arrived] rules in the Utilities section).
+ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 14px));
+  }
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.988);
+  }
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+/*
+ * A list thumbnail and its detail-page hero share a name (set inline as
+ * --vt-name), so navigating between them morphs one into the other.
+ */
+.entry-media,
+.detail-hero {
+  view-transition-name: var(--vt-name, none);
+  view-transition-class: media;
+}
+
+::view-transition-group(.media) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Thumbnails and the hero differ in aspect ratio; crop instead of stretching. */
+::view-transition-old(.media),
+::view-transition-new(.media) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Theme switch: a circular wipe driven from js/core/ThemeManager.js. */
+/* Named parts would be captured apart from the page and skip the change. */
+html:active-view-transition-type(theme, theme-fade) :is(.site-header, .entry-media, .detail-hero) {
+  view-transition-name: none;
+}
+
+/* Keyboard and reduced-motion switches cross-fade, avoiding a brightness jump. */
+html:active-view-transition-type(theme-fade) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+}
+
+html:active-view-transition-type(theme) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  &::view-transition-new(root) {
+    z-index: 9999;
+  }
+}
+
+}
+
+/* ======================================================================
+   Layout
+   ====================================================================== */
+
+@layer layout {
+
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-main {
+  flex: 1 0 auto;
+}
+
+.page-section {
+  padding-block: 48px;
+
+  @media (min-width: 768px) {
+    padding-block: 64px;
+  }
+}
+
+.page-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+
+  /* Lists draw their own top rule on every row. */
+  &:has(+ .entry-list) {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    padding-bottom: 28px;
+  }
+}
+
+.page-header--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 16px;
+}
+
+.page-title {
+  animation: rise-in calc(560ms * var(--pace)) var(--ease-out) both;
+  font-size: clamp(2.6rem, 5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.section-label {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+}
+
+/* ======================================================================
+   Header
+   ====================================================================== */
+
+@layer components {
+
+/* Sticky site header, theme toggle and the popover-based mobile menu. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+
+  /* Scroll edge: the rule and a soft shadow fade in once content slides under
+     the header. Only opacity animates, so scrolling never repaints the header.
+     Without scroll timelines this ends at the final (visible) state. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background-color: var(--border);
+    box-shadow: 0 10px 24px -18px var(--shadow);
+    pointer-events: none;
+    animation: header-edge linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+}
+
+@keyframes header-edge {
+  from {
+    opacity: 0;
+  }
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--header-height);
+}
+
+.brand-link {
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: opacity 200ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      opacity: 0.75;
+    }
+  }
+}
+
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 24px;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: var(--text-soft);
+
+  & a {
+    padding-block: 4px;
+    transition: color 180ms var(--ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--text);
+      }
+    }
+
+    &[aria-current] {
+      color: var(--accent);
+    }
+  }
+}
+
+.header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-inline: 8px;
+  font-size: 0.75rem;
+  color: var(--text-soft);
+  white-space: nowrap;
+  transition: color 180ms var(--ease-out), scale 100ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  &:active {
+    scale: 0.97;
+  }
+
+  & .icon {
+    color: var(--accent);
+  }
+}
+
+.theme-toggle-label {
+  display: none;
+}
+
+.menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transition: scale 100ms var(--ease-out);
+
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* Hamburger and close icons share one cell and turn into each other. */
+.menu-toggle .icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity 120ms var(--ease-out),
+    rotate 160ms var(--ease-out),
+    scale 100ms var(--ease-out);
+}
+
+.menu-toggle-close {
+  opacity: 0;
+  rotate: -45deg;
+  scale: 0.9;
+}
+
+.site-header:has(.mobile-nav:popover-open) {
+  & .menu-toggle-open {
+    opacity: 0;
+    rotate: 45deg;
+    scale: 0.9;
+  }
+
+  & .menu-toggle-close {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+/* Native popover: opens from the menu button, closes on Esc or outside click. */
+.mobile-nav {
+  position: fixed;
+  inset: var(--header-height) 0 auto;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 12px var(--gutter) 20px;
+  border: 0;
+  border-block: 1px solid var(--border);
+  background-color: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  color: var(--text);
+  opacity: 0;
+  translate: 0 -8px;
+  /* Closing snaps (150ms); opening, set on :popover-open, eases in slower. */
+  transition:
+    opacity 150ms var(--ease-out),
+    translate 150ms var(--ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+
+  &:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 250ms var(--ease-out),
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--border-faint);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: color 180ms var(--ease-out);
+
+  li:last-child & {
+    border-bottom: 0;
+  }
+
+  &[aria-current],
+  &:active {
+    color: var(--accent);
+  }
+
+  &:active {
+    transition-duration: 0ms;
+  }
+
+  & .icon {
+    color: var(--muted);
+  }
+}
+
+@media (min-width: 640px) {
+  .theme-toggle-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px) {
+  .header-inner {
+    gap: 24px;
+  }
+
+  .desktop-nav {
+    display: flex;
+  }
+
+  .menu-toggle,
+  .mobile-nav {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header-inner,
+  .desktop-nav {
+    gap: 32px;
+  }
+}
+
+/* Solid chrome when the user asks for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .site-header,
+  .mobile-nav {
+    background-color: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .site-header::after {
+    animation: none;
+  }
+}
+
+}
+
+/* ======================================================================
+   Footer
+   ====================================================================== */
+
+@layer components {
+
+.site-footer {
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 24px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.footer-email {
+  transition: color 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}
+
+}
+
+/* ======================================================================
+   Links
+   ====================================================================== */
+
+@layer components {
+
+/* Underline-on-hover text links and solid / outline buttons. */
+
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  &[aria-current]::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    opacity 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    scale 100ms var(--ease-out);
+
+  &:active {
+    scale: 0.97;
+  }
+}
+
+.btn-primary {
+  background-color: var(--text);
+  color: var(--bg);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+}
+
+.btn-outline {
+  border-color: var(--border);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+}
+
+.back-link {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  transition: color 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+}
+
+/* ======================================================================
+   Entry
+   ====================================================================== */
+
+@layer components {
+
+/* Image + text rows used by the Experience, Projects and About pages. */
+
+.entry-row {
+  display: grid;
+  gap: 24px;
+  padding-block: 40px;
+  border-top: 1px solid var(--border);
+  /* Rows follow the page title; gaps shrink (60, 40, 25ms) so the list reads
+     as one wave, and the first row travels furthest. */
+  --rise: 8px;
+  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(var(--row-delay, 120ms) * var(--pace)) both;
+
+  &:nth-child(1) { --rise: 12px; }
+  &:nth-child(2) { --row-delay: 180ms; }
+  &:nth-child(3) { --row-delay: 220ms; }
+  &:nth-child(n + 4) { --row-delay: 245ms; }
+
+  @media (min-width: 768px) {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+    gap: 28px;
+  }
+
+  @media (min-width: 1024px) {
+    gap: 48px;
+    padding-block: 48px;
+  }
+}
+
+.entry-media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-subtle);
+  transition: scale 100ms var(--ease-out);
+
+  &:active {
+    scale: 0.98;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms var(--ease-out);
+
+  /* Alt text stays legible if an image fails to load. */
+  color: var(--muted);
+  font-size: 0.8125rem;
+
+  @media (hover: hover) and (pointer: fine) {
+    .entry-row:hover & {
+      transform: scale(1.03);
+    }
+  }
+}
+
+.media-img--top {
+  object-position: top;
+}
+
+.media-img--contain {
+  object-fit: contain;
+}
+
+.media-img--board {
+  padding: 12px;
+  background-color: var(--board-bg);
+}
+
+.media-img--schematic {
+  background-color: var(--schematic-bg);
+}
+
+.entry-body {
+  min-width: 0;
+}
+
+.entry-title {
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+
+  & a {
+    transition: color 180ms var(--ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+      }
+    }
+  }
+}
+
+.entry-meta {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+
+  & a {
+    color: var(--accent);
+    transition: opacity 180ms var(--ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+}
+
+.entry-summary {
+  max-width: 56ch;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--text-soft);
+
+  @media (min-width: 1024px) {
+    margin-top: 16px;
+    font-size: 0.96875rem;
+    line-height: 1.7;
+  }
+}
+
+.entry-footnote {
+  margin-top: 14px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 20px;
+  font-size: 0.84375rem;
+}
+
+.entry-primary-link {
+  font-weight: 500;
+  transition: color 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}
+
+.entry-secondary-link {
+  color: var(--muted);
+  transition: color 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+.entry-metric-note {
+  font-size: 0.78125rem;
+  color: var(--muted);
+}
+
+}
+
+/* ======================================================================
+   Filter Tabs
+   ====================================================================== */
+
+@layer components {
+
+/*
+ * Project category filter, no JavaScript: radio inputs drive :has() to hide
+ * rows, and CSS anchor positioning slides the highlight to the checked tab.
+ */
+
+.filter-tabs {
+  position: relative;
+  display: flex;
+  flex: 1 1 100%;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Decoration beside the title: fades in place, no travel. */
+  --rise: 0px;
+  animation: rise-in calc(400ms * var(--pace)) var(--ease-out) calc(80ms * var(--pace)) both;
+
+  &::before {
+    content: "";
+    position: absolute;
+    position-anchor: --active-filter;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    border-radius: var(--radius-sm);
+    background-color: var(--text);
+    /* inset (not transform) is deliberate: anchor positions only exist as inset,
+       and this one small box costs almost nothing to lay out. */
+    transition: inset 200ms var(--ease-out);
+  }
+
+  /* Keyboard moves are instant; only pointer clicks slide the highlight. */
+  &:has(input:focus-visible)::before {
+    transition: none;
+  }
+
+  @media (min-width: 768px) {
+    flex: 0 0 auto;
+  }
+}
+
+.filter-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 220ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:has(:checked) {
+    anchor-name: --active-filter;
+    color: var(--bg);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Browsers without anchor positioning get a static highlight. */
+@supports not (anchor-name: --a) {
+  .filter-tabs::before {
+    display: none;
+  }
+
+  .filter-tab:has(:checked) {
+    background-color: var(--text);
+  }
+}
+
+.projects-page {
+  &:has([value="robotics"]:checked) .entry-row:not([data-category="robotics"]),
+  &:has([value="hardware"]:checked) .entry-row:not([data-category="hardware"]),
+  &:has([value="ai-systems"]:checked) .entry-row:not([data-category="ai-systems"]) {
+    display: none;
+  }
+
+  /* Rows reappearing from display:none would replay their staggered entrance
+     on every filter click; once the filter is in use, show them at once. */
+  &:has(.filter-tabs:hover, .filter-tab input:focus-visible, .filter-tab input:checked:not([value="all"])) .entry-row {
+    animation: none;
+  }
+}
+
+}
+
+/* ======================================================================
+   Warehouse
+   ====================================================================== */
+
+@layer components {
+
+/* Interactive warehouse canvas on the home page (js/simulation). */
+
+.warehouse {
+  min-width: 0;
+}
+
+.floor-frame {
+  aspect-ratio: 20 / 14;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.floor-canvas {
+  width: 100%;
+  height: 100%;
+  outline-offset: 2px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.floor-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 9px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.floor-status {
+  color: var(--text);
+}
+
+.floor-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.71875rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hint-pointer {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
+}
+
+}
+
+/* ======================================================================
+   Home
+   ====================================================================== */
+
+@layer pages {
+
+/* Home: meta bar, hero copy beside the warehouse canvas, highlight columns. */
+
+.meta-bar {
+  border-bottom: 1px solid var(--border-faint);
+}
+
+.meta-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+  padding-block: 32px;
+
+  @media (min-width: 640px) {
+    padding-block: 40px;
+  }
+
+  @media (min-width: 768px) {
+    gap: 32px;
+    padding-block: 36px;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 370px) minmax(0, 480px);
+    justify-content: space-between;
+    gap: 40px;
+    padding-block: 48px;
+  }
+}
+
+/* Stacked on phones and desktop; two columns on tablets. */
+.hero-copy {
+  display: grid;
+  grid-template-areas: "headline" "intro" "socials";
+  min-width: 0;
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    grid-template-areas: "headline intro" "socials intro";
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 32px;
+  }
+}
+
+.hero-headline {
+  grid-area: headline;
+  --rise: 16px;
+  animation: rise-in calc(600ms * var(--pace)) var(--ease-out) both;
+  max-width: 26ch;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.hero-intro {
+  grid-area: intro;
+  --rise: 10px;
+  animation: rise-in calc(520ms * var(--pace)) var(--ease-out) calc(100ms * var(--pace)) both;
+  margin-top: 16px;
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    margin-top: 2px;
+  }
+}
+
+.hero-bio {
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--text-soft);
+
+  @media (min-width: 1024px) {
+    max-width: 44ch;
+  }
+}
+
+.hero-handle {
+  margin-top: 14px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.social-row {
+  grid-area: socials;
+  --rise: 6px;
+  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(180ms * var(--pace)) both;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 0 -8px;
+}
+
+.social-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text-soft);
+  transition:
+    color 180ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    scale 100ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  &:active {
+    scale: 0.97;
+  }
+}
+
+.social-icon-link--accent {
+  color: var(--accent);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      opacity: 0.75;
+    }
+  }
+}
+
+.social-divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;
+  margin-inline: 4px;
+  background-color: var(--border);
+}
+
+/*
+ * Copy-email button: the mail and check icons share one grid cell and
+ * cross-fade while [data-copied]. Copying runs at 150ms, reverting at 200ms.
+ */
+[data-component="copy-email"] {
+  display: grid;
+  place-items: center;
+
+  & .icon {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      filter 200ms var(--ease-out);
+  }
+
+  & .copy-done,
+  &[data-copied] .copy-idle {
+    opacity: 0;
+    scale: 0.9;
+    filter: blur(2px);
+  }
+
+  &[data-copied] .icon {
+    transition-duration: 150ms;
+  }
+
+  &[data-copied] .copy-done {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+}
+
+.warehouse {
+  animation: settle-in calc(620ms * var(--pace)) var(--ease-out) calc(140ms * var(--pace)) both;
+}
+
+.overview-grid {
+  display: grid;
+  gap: 40px;
+  padding-block: 40px;
+  border-top: 1px solid var(--border);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px;
+  }
+
+  @media (min-width: 1024px) {
+    gap: 56px;
+    padding-block: 48px;
+  }
+}
+
+.overview-column {
+  display: flex;
+  flex-direction: column;
+  --rise: 6px;
+  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(240ms * var(--pace)) both;
+
+  & + & {
+    animation-delay: calc(280ms * var(--pace));
+  }
+}
+
+.overview-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.overview-more {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.snapshot-list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  flex: 1 0 auto;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.snapshot-item + .snapshot-item {
+  border-top: 1px solid var(--border);
+}
+
+.snapshot-link {
+  display: block;
+  height: 100%;
+  padding-block: 20px;
+
+  /* Highlight on press too, so touch gets feedback before navigation. */
+  &:active .snapshot-title {
+    color: var(--accent);
+    transition-duration: 0ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover .snapshot-title {
+      color: var(--accent);
+    }
+  }
+}
+
+.snapshot-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.snapshot-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: color 180ms var(--ease-out);
+
+  @media (min-width: 1024px) {
+    font-size: 1.375rem;
+  }
+}
+
+.snapshot-period {
+  flex-shrink: 0;
+  font-size: 0.71875rem;
+  color: var(--muted);
+  white-space: nowrap;
+
+  @media (min-width: 1024px) {
+    font-size: 0.75rem;
+  }
+}
+
+.snapshot-summary {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.90625rem;
+  line-height: 1.62;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+}
+
+/* ======================================================================
+   Detail
+   ====================================================================== */
+
+@layer pages {
+
+/* Experience and project detail pages. */
+
+.detail-page {
+  padding-block: 40px;
+
+  @media (min-width: 768px) {
+    padding-block: 56px;
+  }
+}
+
+.detail-header {
+  margin-top: 28px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Meta and title read as one unit and lead; subtitle and links follow. */
+.detail-meta,
+.detail-title {
+  --rise: 14px;
+  animation: rise-in calc(560ms * var(--pace)) var(--ease-out) both;
+}
+
+.detail-subtitle,
+.detail-buttons {
+  --rise: 8px;
+  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(80ms * var(--pace)) both;
+}
+
+.detail-meta {
+  font-size: 0.78125rem;
+  color: var(--muted);
+}
+
+.detail-title {
+  margin-top: 12px;
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.detail-subtitle {
+  margin-top: 10px;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.detail-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.detail-hero {
+  aspect-ratio: 16 / 9;
+  margin-top: 32px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-subtle);
+  animation: settle-in calc(600ms * var(--pace)) var(--ease-out) calc(140ms * var(--pace)) both;
+
+  & .media-img--board {
+    padding: 16px;
+  }
+}
+
+.detail-content {
+  display: grid;
+  gap: 32px;
+  margin-top: 40px;
+  --rise: 6px;
+  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(200ms * var(--pace)) both;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 8fr 4fr;
+    gap: 48px;
+  }
+}
+
+.detail-label {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.detail-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  order: 2;
+  min-width: 0;
+
+  @media (min-width: 1024px) {
+    order: 1;
+  }
+}
+
+.detail-overview {
+  max-width: 68ch;
+  margin-top: 10px;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--text-soft);
+
+  @media (min-width: 1024px) {
+    font-size: 1.03125rem;
+  }
+}
+
+.detail-points {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.detail-point {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  padding-block: 16px;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--text-soft);
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 1024px) {
+    font-size: 0.96875rem;
+  }
+}
+
+.detail-point-index {
+  padding-top: 2px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.detail-sidebar {
+  display: grid;
+  gap: 24px;
+  order: 1;
+  min-width: 0;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 1024px) {
+    display: block;
+    order: 2;
+    padding: 0 0 0 32px;
+    border-bottom: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+.detail-sidebar-stack {
+  @media (min-width: 640px) {
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+  }
+
+  @media (min-width: 1024px) {
+    margin-top: 28px;
+    padding: 24px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.detail-impact {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.detail-stack {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.next-nav {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.next-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, var(--surface) 50%, transparent);
+  text-align: right;
+  transition: border-color 180ms var(--ease-out), scale 100ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  &:active {
+    scale: 0.98;
+  }
+
+  @media (min-width: 640px) {
+    width: auto;
+    min-width: 260px;
+  }
+}
+
+.next-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.next-card-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  transition: color 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    .next-card:hover & {
+      color: var(--accent);
+    }
+  }
+}
+
+}
+
+/* ======================================================================
+   About
+   ====================================================================== */
+
+@layer pages {
+
+.about-group {
+  margin-top: 40px;
+}
+
+.about-group-list {
+  margin-top: 12px;
+
+  & .entry-row {
+    padding-block: 36px;
+  }
+}
+
+.skills-section {
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.skills-list {
+  margin-top: 16px;
+  border-block: 1px solid var(--border);
+}
+
+.skills-row {
+  display: grid;
+  gap: 6px;
+  padding-block: 16px;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: 4fr 8fr;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 3fr 9fr;
+    gap: 24px;
+  }
+}
+
+.skills-domain {
+  font-size: 0.78125rem;
+  color: var(--muted);
+}
+
+.skills-items {
+  font-size: 0.90625rem;
+  line-height: 1.6;
+}
+
+.not-found .entry-summary {
+  margin-top: 24px;
+}
+
+}
+
+/* ======================================================================
+   Utilities
+   ====================================================================== */
+
+@layer utilities {
+
+.prose {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.icon--sm {
+  width: 13px;
+  height: 13px;
+}
+
+.icon--md {
+  width: 19px;
+  height: 19px;
+}
+
+.icon--lg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Small text reads better slightly open; large display text is tightened
+   where it is set (page, hero and detail titles). */
+:is(
+  .meta-bar-inner,
+  .footer-inner,
+  .theme-toggle,
+  .section-label,
+  .floor-readout,
+  .floor-hint,
+  .snapshot-period,
+  .entry-footnote,
+  .entry-metric-note,
+  .detail-meta,
+  .detail-label,
+  .detail-point-index,
+  .next-card-label,
+  .skills-domain
+) {
+  letter-spacing: 0.012em;
+}
+
+/* Theme-dependent content: markup carries both, CSS shows one. */
+:root:not(.dark) .only-dark,
+:root.dark .only-light {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--text);
+  color: var(--bg);
+  font-size: 0.875rem;
+  translate: 0 -200%;
+
+  &:focus-visible {
+    translate: 0 0;
+  }
+}
+
+/*
+ * Arriving through a page transition (assets/js/theme-init.js): the reveal
+ * plays at under half pace, so it lands with the cross-fade instead of
+ * feeling like a fresh load. Elements carried by the image morph skip it:
+ * the detail hero, and list rows when coming back from a detail page.
+ * Lives here so it outranks the page layers.
+ */
+[data-arrived] {
+  --pace: 0.45;
+}
+
+[data-arrived] .detail-hero,
+[data-from-detail] .entry-row {
+  animation: none;
+}
+
+/*
+ * Reduced motion: keep fades and colour changes, drop movement. Entrances
+ * become plain fades; zooms, slides, presses and the sliding filter stop.
+ */
+@media (prefers-reduced-motion: reduce) {
+  /* The wave collapses: everything fades in together. */
+  .site-main * {
+    animation-delay: 0ms !important;
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes settle-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .mobile-nav,
+  .mobile-nav:popover-open {
+    translate: none;
+
+    @starting-style {
+      translate: none;
+    }
+  }
+
+  .media-img,
+  .filter-tabs::before {
+    transition: none;
+  }
+
+  .entry-row:hover .media-img {
+    transform: none;
+  }
+
+  :active {
+    scale: none;
+  }
+
+  /* Image morph becomes part of the page crossfade. */
+  .entry-media,
+  .detail-hero {
+    view-transition-name: none;
+  }
+
+  /* Icon swaps keep their fade, lose the spin, shrink and blur. */
+  .menu-toggle .icon,
+  [data-component="copy-email"] .icon {
+    rotate: none !important;
+    scale: none !important;
+    filter: none !important;
+  }
+}
+
+}
