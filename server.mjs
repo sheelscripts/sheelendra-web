@@ -3,9 +3,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Local preview server. The repository root is the site: every page is a
+// Local preview server for public/, the deployed site: every page is a
 // folder with an index.html, so any static host can serve it as-is.
-const siteDir = path.dirname(fileURLToPath(import.meta.url));
+const siteDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 
