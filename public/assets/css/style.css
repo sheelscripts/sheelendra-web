@@ -39,8 +39,10 @@
   --radius-lg: 12px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  /* Multiplies every entrance duration and delay; page switches lower it. */
-  --pace: 1;
+  /* Page reveals move on one critically damped spring (Apple's damping 1.0,
+     response 0.35s), sampled into linear(): fast off the mark, no overshoot,
+     settled at 446ms. Every reveal shares it; order comes from delays only. */
+  --reveal: 446ms linear(0, 0.041 4%, 0.135 8%, 0.25 12%, 0.394 17%, 0.525 22%, 0.655 28%, 0.769 35%, 0.858 43%, 0.919 52%, 0.958 62%, 0.981 74%, 0.992 87%, 1);
 
   color-scheme: light;
 }
@@ -194,26 +196,21 @@ body {
 /*
  * Shared entrance motion. Each page sets its own timeline: the title leads
  * and travels furthest (--rise), supporting content follows with less.
- * Every timing is multiplied by --pace: full length on a fresh load, faster
- * after a page switch, and skipped by elements the image morph carries
- * (see the [data-arrived] rules in the Utilities section).
+ * It plays on every page load, including page switches, where it runs
+ * under the cross-fade.
  */
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(var(--rise, 14px));
+    transform: translateY(var(--rise, 10px));
   }
 }
 
 @keyframes settle-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.988);
+    transform: translateY(8px);
   }
-}
-
-.site-header {
-  view-transition-name: site-header;
 }
 
 ::view-transition-old(root),
@@ -221,33 +218,7 @@ body {
   animation-duration: 220ms;
 }
 
-/*
- * A list thumbnail and its detail-page hero share a name (set inline as
- * --vt-name), so navigating between them morphs one into the other.
- */
-.entry-media,
-.detail-hero {
-  view-transition-name: var(--vt-name, none);
-  view-transition-class: media;
-}
-
-::view-transition-group(.media) {
-  animation-duration: 300ms;
-  animation-timing-function: var(--ease-in-out);
-}
-
-/* Thumbnails and the hero differ in aspect ratio; crop instead of stretching. */
-::view-transition-old(.media),
-::view-transition-new(.media) {
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Theme switch: a circular wipe driven from js/core/ThemeManager.js. */
-/* Named parts would be captured apart from the page and skip the change. */
-html:active-view-transition-type(theme, theme-fade) :is(.site-header, .entry-media, .detail-hero) {
-  view-transition-name: none;
-}
+/* Theme switch: a circular wipe driven from ThemeManager in site.js. */
 
 /* Keyboard and reduced-motion switches cross-fade, avoiding a brightness jump. */
 html:active-view-transition-type(theme-fade) {
@@ -319,7 +290,7 @@ html:active-view-transition-type(theme) {
 }
 
 .page-title {
-  animation: rise-in calc(560ms * var(--pace)) var(--ease-out) both;
+  animation: rise-in var(--reveal) both;
   font-size: clamp(2.6rem, 5vw, 4.25rem);
   font-weight: 500;
   line-height: 1.02;
@@ -592,8 +563,10 @@ html:active-view-transition-type(theme) {
   }
 }
 
-/* Solid chrome when the user asks for less transparency or more contrast. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+/* Solid chrome when the user asks for less transparency or more contrast,
+   and on touch screens, where repainting a live blur every scroll frame
+   makes scrolling stutter. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (pointer: coarse) {
   .site-header,
   .mobile-nav {
     background-color: var(--bg);
@@ -754,13 +727,13 @@ html:active-view-transition-type(theme) {
   border-top: 1px solid var(--border);
   /* Rows follow the page title; gaps shrink (60, 40, 25ms) so the list reads
      as one wave, and the first row travels furthest. */
-  --rise: 8px;
-  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(var(--row-delay, 120ms) * var(--pace)) both;
+  --rise: 6px;
+  animation: rise-in var(--reveal) var(--row-delay, 70ms) both;
 
-  &:nth-child(1) { --rise: 12px; }
-  &:nth-child(2) { --row-delay: 180ms; }
-  &:nth-child(3) { --row-delay: 220ms; }
-  &:nth-child(n + 4) { --row-delay: 245ms; }
+  &:nth-child(1) { --rise: 8px; }
+  &:nth-child(2) { --row-delay: 110ms; }
+  &:nth-child(3) { --row-delay: 135ms; }
+  &:nth-child(n + 4) { --row-delay: 150ms; }
 
   @media (min-width: 768px) {
     grid-template-columns: 5fr 7fr;
@@ -949,7 +922,7 @@ html:active-view-transition-type(theme) {
   scrollbar-width: none;
   /* Decoration beside the title: fades in place, no travel. */
   --rise: 0px;
-  animation: rise-in calc(400ms * var(--pace)) var(--ease-out) calc(80ms * var(--pace)) both;
+  animation: rise-in var(--reveal) 50ms both;
 
   &::before {
     content: "";
@@ -1171,8 +1144,8 @@ html:active-view-transition-type(theme) {
 
 .hero-headline {
   grid-area: headline;
-  --rise: 16px;
-  animation: rise-in calc(600ms * var(--pace)) var(--ease-out) both;
+  --rise: 10px;
+  animation: rise-in var(--reveal) both;
   max-width: 26ch;
   font-size: clamp(1.65rem, 3vw, 2.15rem);
   font-weight: 500;
@@ -1183,8 +1156,8 @@ html:active-view-transition-type(theme) {
 
 .hero-intro {
   grid-area: intro;
-  --rise: 10px;
-  animation: rise-in calc(520ms * var(--pace)) var(--ease-out) calc(100ms * var(--pace)) both;
+  --rise: 6px;
+  animation: rise-in var(--reveal) 60ms both;
   margin-top: 16px;
 
   @media (min-width: 768px) and (max-width: 1023px) {
@@ -1211,8 +1184,8 @@ html:active-view-transition-type(theme) {
 
 .social-row {
   grid-area: socials;
-  --rise: 6px;
-  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(180ms * var(--pace)) both;
+  --rise: 4px;
+  animation: rise-in var(--reveal) 110ms both;
   align-self: start;
   display: flex;
   align-items: center;
@@ -1296,7 +1269,7 @@ html:active-view-transition-type(theme) {
 }
 
 .warehouse {
-  animation: settle-in calc(620ms * var(--pace)) var(--ease-out) calc(140ms * var(--pace)) both;
+  animation: settle-in var(--reveal) 90ms both;
 }
 
 .overview-grid {
@@ -1319,11 +1292,11 @@ html:active-view-transition-type(theme) {
 .overview-column {
   display: flex;
   flex-direction: column;
-  --rise: 6px;
-  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(240ms * var(--pace)) both;
+  --rise: 4px;
+  animation: rise-in var(--reveal) 150ms both;
 
   & + & {
-    animation-delay: calc(280ms * var(--pace));
+    animation-delay: 175ms;
   }
 }
 
@@ -1435,14 +1408,14 @@ html:active-view-transition-type(theme) {
 /* Meta and title read as one unit and lead; subtitle and links follow. */
 .detail-meta,
 .detail-title {
-  --rise: 14px;
-  animation: rise-in calc(560ms * var(--pace)) var(--ease-out) both;
+  --rise: 10px;
+  animation: rise-in var(--reveal) both;
 }
 
 .detail-subtitle,
 .detail-buttons {
-  --rise: 8px;
-  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(80ms * var(--pace)) both;
+  --rise: 6px;
+  animation: rise-in var(--reveal) 50ms both;
 }
 
 .detail-meta {
@@ -1480,7 +1453,7 @@ html:active-view-transition-type(theme) {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--surface-subtle);
-  animation: settle-in calc(600ms * var(--pace)) var(--ease-out) calc(140ms * var(--pace)) both;
+  animation: settle-in var(--reveal) 90ms both;
 
   & .media-img--board {
     padding: 16px;
@@ -1491,8 +1464,8 @@ html:active-view-transition-type(theme) {
   display: grid;
   gap: 32px;
   margin-top: 40px;
-  --rise: 6px;
-  animation: rise-in calc(480ms * var(--pace)) var(--ease-out) calc(200ms * var(--pace)) both;
+  --rise: 4px;
+  animation: rise-in var(--reveal) 130ms both;
 
   @media (min-width: 1024px) {
     grid-template-columns: 8fr 4fr;
@@ -1829,22 +1802,6 @@ html:active-view-transition-type(theme) {
 }
 
 /*
- * Arriving through a page transition (assets/js/theme-init.js): the reveal
- * plays at under half pace, so it lands with the cross-fade instead of
- * feeling like a fresh load. Elements carried by the image morph skip it:
- * the detail hero, and list rows when coming back from a detail page.
- * Lives here so it outranks the page layers.
- */
-[data-arrived] {
-  --pace: 0.45;
-}
-
-[data-arrived] .detail-hero,
-[data-from-detail] .entry-row {
-  animation: none;
-}
-
-/*
  * Reduced motion: keep fades and colour changes, drop movement. Entrances
  * become plain fades; zooms, slides, presses and the sliding filter stop.
  */
@@ -1886,12 +1843,6 @@ html:active-view-transition-type(theme) {
 
   :active {
     scale: none;
-  }
-
-  /* Image morph becomes part of the page crossfade. */
-  .entry-media,
-  .detail-hero {
-    view-transition-name: none;
   }
 
   /* Icon swaps keep their fade, lose the spin, shrink and blur. */
