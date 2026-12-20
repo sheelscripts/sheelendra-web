@@ -99,14 +99,14 @@
           <div class="detail-prose">
             <section>
               <h2 class="detail-label">Overview</h2>
-              <p class="detail-overview prose">Full-scale warehouse mobile robots (1.8 m × 1.3 m) often abandon active missions or clip shelving corners when AMCL localization drifts. Rovexa implements a supervisory ROS 2 localization monitor that decouples failure recovery from goal state.</p>
+              <p class="detail-overview prose">A full-size warehouse robot (1.8 m × 1.3 m) whose AMCL localization drifts tends to do one of two things: abandon its mission or clip a shelf corner. Rovexa is a ROS 2 monitor that watches localization from above and keeps recovery separate from the goal, so the robot can get lost without forgetting where it was going.</p>
             </section>
             <section>
               <h2 class="detail-label">Architecture &amp; Highlights</h2>
               <ol class="detail-points">
-                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Eight-direction map-consistency check comparing real-time obstacle geometry against static occupancy grids.</span></li>
-                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Five-strike debounce filter preventing unnecessary stops from transient occlusions or moving warehouse personnel.</span></li>
-                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Stateful recovery loop that halts motion, preserves the original delivery goal, executes global relocalization, and resumes navigation through Nav2.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">It compares the obstacles the robot sees in eight directions with the static map, to check the robot is where it thinks it is.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">A five-strike debounce keeps it from overreacting, so a person walking past or a brief occlusion won’t stop the robot.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">When localization really is lost, it stops the robot, keeps the original delivery goal, relocalizes globally and hands navigation back to Nav2 to carry on.</span></li>
               </ol>
             </section>
           </div>
@@ -114,7 +114,7 @@
           <aside class="detail-sidebar">
             <div>
               <h2 class="detail-label">Outcome</h2>
-              <p class="detail-impact">Autonomous goal-retaining recovery in simulated narrow-aisle warehouses.</p>
+              <p class="detail-impact">In simulated narrow-aisle warehouses, the robot recovers on its own and picks the delivery up where it left off.</p>
             </div>
             <div class="detail-sidebar-stack">
               <h2 class="detail-label">Stack</h2>
