@@ -99,15 +99,15 @@
           <div class="detail-prose">
             <section>
               <h2 class="detail-label">Overview</h2>
-              <p class="detail-overview prose">Worked directly on Zota, an autonomous mobile robot engineered for industrial trolley transport. Addressed perception, control-frame alignment, fleet communication, and production deployment pipelines across live factory hardware.</p>
+              <p class="detail-overview prose">I spent three months on Zota, an autonomous mobile robot that tows trolleys around factories. The work covered what it sees, how it lines up its frames, how it talks to the fleet and how it gets new software, all on robots working a live factory floor.</p>
             </section>
             <section>
               <h2 class="detail-label">Contributions</h2>
               <ol class="detail-points">
-                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Traced recurring false path-blocked faults to specular laser reflections off Zota’s own antenna geometry and adjusted sensor filtering.</span></li>
-                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Built VPL docking sequences for trolley, charger, and AprilTag alignment; corrected map-frame drift and eliminated collisions during undocking maneuvers.</span></li>
-                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Tuned dual Hokuyo LiDAR safety zones and dual-mode Nav2 collision polygons covering both hitched and unhitched kinematics.</span></li>
-                <li class="detail-point"><span class="detail-point-index tabular-nums">04</span><span class="prose">Onboarded Zota to the Fleet Management System over TCP Comms V2 and engineered balenaEngine delta OTA CI/CD pipelines, reducing a 6 GB full image release to 383 MB (94% less transfer).</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">01</span><span class="prose">Zota kept reporting its path as blocked when nothing was there. I traced the false faults to laser light bouncing off its own antenna and changed the sensor filtering to ignore it.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">02</span><span class="prose">Wrote VPL docking sequences for trolleys, the charger and AprilTag alignment. Along the way I fixed drift in the map frame, and Zota stopped colliding with things while undocking.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">03</span><span class="prose">Tuned the safety zones on both Hokuyo LiDARs and set up Nav2 collision polygons for two modes, trolley hitched and unhitched, since the robot moves differently in each.</span></li>
+                <li class="detail-point"><span class="detail-point-index tabular-nums">04</span><span class="prose">Connected Zota to the Fleet Management System over TCP Comms V2 and built delta OTA pipelines on balenaEngine. A release used to be a 6 GB image; now a robot downloads 383 MB, 94% less.</span></li>
               </ol>
             </section>
           </div>
