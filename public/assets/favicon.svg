@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- An S drawn as a two-link robot arm: two arcs, a joint at each end. -->
-  <rect width="64" height="64" rx="14" fill="#0A0A09"/>
-  <path d="M40.66 17A10 10 0 1 0 32 32A10 10 0 1 1 23.34 47" fill="none" stroke="#E07A47" stroke-width="7" stroke-linecap="round"/>
-  <g fill="#E07A47">
+  <rect width="64" height="64" rx="14" fill="#0A110D"/>
+  <path d="M40.66 17A10 10 0 1 0 32 32A10 10 0 1 1 23.34 47" fill="none" stroke="#D6B87A" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#D6B87A">
     <circle cx="40.66" cy="17" r="6"/>
     <circle cx="23.34" cy="47" r="6"/>
   </g>
-  <g fill="#0A0A09">
+  <g fill="#0A110D">
     <circle cx="40.66" cy="17" r="2.4"/>
     <circle cx="23.34" cy="47" r="2.4"/>
   </g>

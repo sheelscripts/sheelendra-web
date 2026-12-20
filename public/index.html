@@ -55,13 +55,13 @@
         ]
       }
     </script>
-    <meta name="theme-color" content="#0A0A09">
+    <meta name="theme-color" content="#0A110D">
     <meta name="color-scheme" content="dark light">
     <!-- Classic script before the stylesheets, so it runs without waiting on them. -->
     <script src="/assets/js/theme-init.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap">
     <!-- Inline so the page-transition opt-in exists before any file loads;
          from a stylesheet, cached revisits render first and skip it. -->
     <style>@view-transition { navigation: auto; }</style>
@@ -84,7 +84,7 @@
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand-link" href="/">Sheelendra</a>
+        <a class="brand-link" href="/">Sheelendra<span class="brand-dot" aria-hidden="true">.</span></a>
 
         <nav class="desktop-nav" aria-label="Primary">
           <a class="editorial-link" href="/" aria-current="page">Home</a>
@@ -96,7 +96,7 @@
         <div class="header-actions">
           <button class="theme-toggle" type="button" data-component="theme-toggle" title="Toggle theme (T)">
             <svg class="icon only-dark" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg><svg class="icon only-light" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg>
-            <span class="theme-toggle-label"><span class="only-dark">Obsidian</span><span class="only-light">Paper</span></span>
+            <span class="theme-toggle-label"><span class="only-dark">Soldermask</span><span class="only-light">Silkscreen</span></span>
           </button>
           <button class="menu-toggle" type="button" popovertarget="mobile-nav" aria-label="Navigation menu">
             <svg class="icon icon--lg menu-toggle-open" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg><svg class="icon icon--lg menu-toggle-close" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
@@ -178,7 +178,7 @@
               <li class="snapshot-item">
                 <a class="snapshot-link" href="/experience/inmas-drdo/">
                   <span class="snapshot-top">
-                    <span class="snapshot-title">INMAS, DRDO</span>
+                    <span class="snapshot-title"><abbr class="acronym" title="Institute of Nuclear Medicine and Allied Sciences">INMAS</abbr>, <abbr class="acronym" title="Defence Research and Development Organisation">DRDO</abbr></span>
                     <span class="snapshot-period tabular-nums">Jul – Aug 2025</span>
                   </span>
                   <span class="snapshot-summary">Built a six-joint arm and the Android app that controls it.</span>
