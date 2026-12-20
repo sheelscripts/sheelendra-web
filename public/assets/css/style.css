@@ -1814,26 +1814,8 @@ html:active-view-transition-type(theme) {
 
 @layer utilities {
 
-/* Body copy is justified. Light hyphenation keeps the word gaps even
-   without chopping words: only words of 8+ letters break, keeping 4 on
-   each side, and never on consecutive lines (Safari reads the -webkit-
-   limits; the others use hyphenate-limit-chars). Phone columns (~35
-   characters) allow 6-letter words, or the gaps open too wide. */
 .prose {
-  text-align: justify;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  hyphenate-limit-chars: 6 3 3;
-  -webkit-hyphenate-limit-before: 3;
-  -webkit-hyphenate-limit-after: 3;
-  -webkit-hyphenate-limit-lines: 1;
   text-wrap: pretty;
-
-  @media (min-width: 768px) {
-    hyphenate-limit-chars: 8 4 4;
-    -webkit-hyphenate-limit-before: 4;
-    -webkit-hyphenate-limit-after: 4;
-  }
 }
 
 .tabular-nums {
