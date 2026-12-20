@@ -11,25 +11,33 @@
 
 @layer tokens {
 
-/* Design tokens. "Paper" is the light theme, "Obsidian" (.dark) the dark one. */
+/* Design tokens, taken from a circuit board. "Soldermask" (.dark) is the deep
+   green lacquer with champagne-gold pads as the one accent; "Silkscreen" is the
+   ivory legend ink, with the gold darkened to bronze so it reads as text. */
 
 :root {
-  --font-main: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-main: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  /* The editorial voice: the hero line and the names of companies and projects. */
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  /* Instrument labels: dates, tags, readouts. */
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 
-  --bg: #F8F6F1;
-  --surface: #F1EEE7;
-  --surface-subtle: #ECE8DF;
-  --text: #161512;
-  --text-soft: #47443D;
-  --muted: #6C685E;
-  --border: #CFC9BC;
+  --bg: #F3EFE4;
+  --surface: #EAE4D5;
+  --surface-subtle: #E4DDCC;
+  --text: #0F1D17;
+  --text-soft: #38473E;
+  --muted: #5B675D;
+  --border: #CEC6B2;
   --border-faint: color-mix(in srgb, var(--border) 65%, transparent);
-  --accent: #A63C0E;
-  --accent-soft: rgb(166 60 14 / 0.08);
-  --header-bg: rgb(248 246 241 / 0.78);
-  --shadow: rgb(22 21 18 / 0.18);
-  --board-bg: #AEB3C7;
-  --schematic-bg: #191A19;
+  --accent: #7A5A1C;
+  --accent-hover: #5E4512;
+  --accent-soft: rgb(122 90 28 / 0.09);
+  --header-bg: rgb(243 239 228 / 0.82);
+  --shadow: rgb(15 29 23 / 0.16);
+  --board-bg: #B9BBA9;
+  --schematic-bg: #17251E;
+  --grain-opacity: 0.05;
 
   --header-height: 64px;
   --container-width: 1024px;
@@ -48,18 +56,20 @@
 }
 
 :root.dark {
-  --bg: #0A0A09;
-  --surface: #141412;
-  --surface-subtle: #11110F;
-  --text: #F5F1E8;
-  --text-soft: #C6C2B8;
-  --muted: #908C82;
-  --border: #2A2924;
-  --accent: #E07A47;
-  --accent-soft: rgb(224 122 71 / 0.1);
-  --header-bg: rgb(10 10 9 / 0.78);
-  --shadow: rgb(0 0 0 / 0.6);
-  --board-bg: #1A1B19;
+  --bg: #0A110D;
+  --surface: #17251E;
+  --surface-subtle: #0E1712;
+  --text: #EAE8DF;
+  --text-soft: #C4CDC5;
+  --muted: #9DACA2;
+  --border: #304538;
+  --accent: #D6B87A;
+  --accent-hover: #E8CE96;
+  --accent-soft: rgb(214 184 122 / 0.1);
+  --header-bg: rgb(10 17 13 / 0.82);
+  --shadow: rgb(0 0 0 / 0.55);
+  --board-bg: #17251E;
+  --grain-opacity: 0.04;
 
   color-scheme: dark;
 }
@@ -73,15 +83,15 @@
 /* Higher contrast: darker secondary text and visible rules in both themes. */
 @media (prefers-contrast: more) {
   :root {
-    --text-soft: #2E2C27;
-    --muted: #4A473F;
-    --border: #8C8679;
+    --text-soft: #26332B;
+    --muted: #414C43;
+    --border: #8A8471;
   }
 
   :root.dark {
-    --text-soft: #E2DED4;
-    --muted: #BDB9AF;
-    --border: #66635A;
+    --text-soft: #DCE0D6;
+    --muted: #B9C0B2;
+    --border: #5B6E61;
   }
 }
 
@@ -181,6 +191,18 @@ body {
 
 .dark body {
   letter-spacing: 0.008em;
+}
+
+/* A still film-grain layer over the page, so flat colour reads as a material
+   rather than a screen fill. Static, so it costs one composited layer. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -289,12 +311,15 @@ html:active-view-transition-type(theme) {
   gap: 20px 16px;
 }
 
+/* Page titles share the hero's serif voice, sized to stay one clear step
+   above the entry titles without dwarfing the home hero. */
 .page-title {
   animation: rise-in var(--reveal) both;
-  font-size: clamp(2.6rem, 5vw, 4.25rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 3.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -352,20 +377,37 @@ html:active-view-transition-type(theme) {
   height: var(--header-height);
 }
 
+/* The wordmark is the name in Plex Serif capitals, tracked out like an
+   engraved nameplate and finished with a gold full stop: the accent, stated
+   once. */
 .brand-link {
   flex-shrink: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  /* 15px: capitals read larger than their size, so this sits just above the
+     13.5px nav without crowding it. */
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
   white-space: nowrap;
-  transition: opacity 200ms var(--ease-out);
+  transition: color 200ms var(--ease-out);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      opacity: 0.75;
+      color: var(--accent-hover);
     }
   }
 }
+
+.brand-dot {
+  color: var(--accent);
+}
+
+
+
+
+
 
 .desktop-nav {
   display: none;
@@ -804,8 +846,9 @@ html:active-view-transition-type(theme) {
 }
 
 .entry-title {
-  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 400;
   line-height: 1.18;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -930,7 +973,8 @@ html:active-view-transition-type(theme) {
     position-anchor: --active-filter;
     inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
     border-radius: var(--radius-sm);
-    background-color: var(--text);
+    /* A gold-plated pad: the accent with a faint top highlight. */
+    background: linear-gradient(rgb(255 255 255 / 0.14), transparent 60%) var(--accent);
     /* inset (not transform) is deliberate: anchor positions only exist as inset,
        and this one small box costs almost nothing to lay out. */
     transition: inset 200ms var(--ease-out);
@@ -1061,10 +1105,11 @@ html:active-view-transition-type(theme) {
 
 .floor-hint {
   display: block;
-  margin-top: 4px;
-  font-size: 0.71875rem;
-  line-height: 1.4;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 .hint-touch {
@@ -1147,10 +1192,11 @@ html:active-view-transition-type(theme) {
   --rise: 10px;
   animation: rise-in var(--reveal) both;
   max-width: 26ch;
-  font-size: clamp(1.65rem, 3vw, 2.15rem);
-  font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1221,7 +1267,7 @@ html:active-view-transition-type(theme) {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      opacity: 0.75;
+      color: var(--accent-hover);
     }
   }
 }
@@ -1311,6 +1357,13 @@ html:active-view-transition-type(theme) {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--accent);
+  transition: color 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--accent-hover);
+    }
+  }
 }
 
 .snapshot-list {
@@ -1350,15 +1403,15 @@ html:active-view-transition-type(theme) {
   gap: 16px;
 }
 
+/* 20px everywhere: about 1.4x the summary line, and a step below the full
+   entry titles, so the home lists read as previews. */
 .snapshot-title {
+  font-family: var(--font-display);
   font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.25;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   transition: color 180ms var(--ease-out);
-
-  @media (min-width: 1024px) {
-    font-size: 1.375rem;
-  }
 }
 
 .snapshot-period {
@@ -1425,10 +1478,11 @@ html:active-view-transition-type(theme) {
 
 .detail-title {
   margin-top: 12px;
-  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.2vw, 3.25rem);
+  font-weight: 400;
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -1627,8 +1681,10 @@ html:active-view-transition-type(theme) {
 }
 
 .next-card-title {
-  font-size: 1.125rem;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   transition: color 180ms var(--ease-out);
 
   @media (hover: hover) and (pointer: fine) {
@@ -1720,6 +1776,10 @@ html:active-view-transition-type(theme) {
   font-variant-numeric: tabular-nums;
 }
 
+.acronym {
+  text-decoration: none;
+}
+
 .accent-text {
   color: var(--accent);
 }
@@ -1747,23 +1807,38 @@ html:active-view-transition-type(theme) {
 
 /* Small text reads better slightly open; large display text is tightened
    where it is set (page, hero and detail titles). */
+:is(.entry-metric-note) {
+  letter-spacing: 0.012em;
+}
+
+/* Labels, dates and readouts read as instrument markings: Plex Mono in small,
+   widely tracked capitals. */
 :is(
   .meta-bar-inner,
-  .footer-inner,
-  .theme-toggle,
+  .theme-toggle-label,
   .section-label,
   .floor-readout,
-  .floor-hint,
   .snapshot-period,
+  .entry-meta,
   .entry-footnote,
-  .entry-metric-note,
   .detail-meta,
   .detail-label,
   .detail-point-index,
   .next-card-label,
   .skills-domain
 ) {
-  letter-spacing: 0.012em;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-inner {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
 }
 
 /* Theme-dependent content: markup carries both, CSS shows one. */

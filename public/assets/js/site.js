@@ -95,13 +95,13 @@ class SoundEngine {
 }
 
 /**
- * Owns the light ("Paper") / dark ("Obsidian") theme: persistence, the
+ * Owns the light ("Silkscreen") / dark ("Soldermask") theme: persistence, the
  * <html class="dark"> switch, and the circular view-transition wipe.
  * Dispatches a "change" event with the new mode in event.detail.
  */
 class ThemeManager extends EventTarget {
   static #STORAGE_KEY = 'sheelendra-theme';
-  static #THEME_COLORS = { dark: '#0A0A09', light: '#F8F6F1' };
+  static #THEME_COLORS = { dark: '#0A110D', light: '#F3EFE4' };
 
   #mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 

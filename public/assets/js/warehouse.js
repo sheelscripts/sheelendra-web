@@ -1088,7 +1088,7 @@ class WarehouseRenderer {
     });
 
     ctx.fillStyle = c.muted;
-    ctx.font = '500 0.42px Newsreader, Georgia, serif';
+    ctx.font = '500 0.4px "IBM Plex Mono", Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('P', this.#map.parkCell.x + 0.5, this.#map.parkCell.y + 0.5);
@@ -1845,12 +1845,12 @@ class WarehouseRenderer {
     const styles = getComputedStyle(document.documentElement);
     const read = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
 
-    const bg = read('--bg', '#0A0A09');
-    const surface = read('--surface', '#141412');
-    const text = read('--text', '#F5F1E8');
-    const muted = read('--muted', '#908C82');
-    const accent = read('--accent', '#E07A47');
-    const border = read('--border', '#2A2924');
+    const bg = read('--bg', '#0A110D');
+    const surface = read('--surface', '#17251E');
+    const text = read('--text', '#EAE8DF');
+    const muted = read('--muted', '#9DACA2');
+    const accent = read('--accent', '#D6B87A');
+    const border = read('--border', '#304538');
     const isDark = this.#parseLuminance(bg) < 0.45;
 
     return {
