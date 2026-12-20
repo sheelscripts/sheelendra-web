@@ -292,6 +292,50 @@ class CopyEmailButton extends Component {
   }
 }
 
+/**
+ * Project category filter. CSS does the filtering and anchors the gold pad to
+ * the checked tab; this slides the pad between tabs, since not every browser
+ * animates an anchor change. Keyboard moves and reduced motion stay instant.
+ */
+class FilterTabs extends Component {
+  #current;
+
+  /** @param {HTMLFieldSetElement} root */
+  constructor(root) {
+    super(root);
+    this.#current = root.querySelector(':checked')?.closest('.filter-tab');
+    this.listen(root, 'change', (event) => this.#select(event.target));
+  }
+
+  #select(input) {
+    // From now on, filtered rows use the quick filter fade (see style.css).
+    this.root.closest('.projects-page')?.setAttribute('data-filtered', '');
+
+    const from = this.#current;
+    this.#current = input.closest('.filter-tab');
+
+    if (
+      !from ||
+      input.matches(':focus-visible') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    this.root.animate([this.#edges(from), this.#edges(this.#current)], {
+      duration: 250,
+      easing: getComputedStyle(document.documentElement).getPropertyValue('--ease-in-out').trim(),
+      pseudoElement: '::before',
+    });
+  }
+
+  /** The pad's left/right insets when it sits under the given tab. */
+  #edges(tab) {
+    const right = this.root.clientWidth - tab.offsetLeft - tab.offsetWidth;
+    return { left: `${tab.offsetLeft}px`, right: `${right}px` };
+  }
+}
+
 // --------------------------------------------------------------------------
 // Bootstrap
 // --------------------------------------------------------------------------
@@ -307,6 +351,7 @@ const registry = {
   'theme-toggle': (el) => new ThemeToggle(el, theme),
   'copy-email': (el) => new CopyEmailButton(el),
   'back-link': (el) => new BackLink(el),
+  'filter-tabs': (el) => new FilterTabs(el),
   'warehouse-floor': async (el) => {
     const { WarehouseFloor } = await import('./warehouse.js');
     return new WarehouseFloor(el);

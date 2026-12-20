@@ -150,6 +150,33 @@ button {
   cursor: pointer;
 }
 
+/* Taps fire at once (no double-tap-zoom wait). */
+a,
+button,
+label {
+  touch-action: manipulation;
+}
+
+/* Short standalone links get a 44px-tall touch target on touch screens; the
+   negative margin cancels the padding, so nothing moves. */
+@media (pointer: coarse) {
+  .brand-link,
+  .editorial-link,
+  .footer-email {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
+
+/* Controls are not content: a long press shouldn't select their label. */
+button,
+.filter-tab,
+.mobile-nav-link {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 img,
 svg,
 canvas {
@@ -177,12 +204,15 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+  /* Every control has its own :active state, so drop the browser's tap flash. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  /* svh, not dvh: the footer stays put while the URL bar slides away. */
+  min-height: 100svh;
   overflow-x: clip;
   background-color: var(--bg);
   color: var(--text);
@@ -232,6 +262,13 @@ body::after {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+@keyframes filter-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 
@@ -521,6 +558,10 @@ html:active-view-transition-type(theme) {
   padding: 12px var(--gutter) 20px;
   border: 0;
   border-block: 1px solid var(--border);
+  /* In a short landscape viewport the menu scrolls itself, not the page. */
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background-color: var(--header-bg);
   backdrop-filter: blur(20px) saturate(160%);
   color: var(--text);
@@ -811,14 +852,19 @@ html:active-view-transition-type(theme) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 300ms var(--ease-out);
+  transition: transform 250ms var(--ease-out);
 
   /* Alt text stays legible if an image fails to load. */
   color: var(--muted);
   font-size: 0.8125rem;
 
+  /* Zoom only when pointing at the image itself, so sweeping down the list
+     doesn't zoom every row; its own layer keeps it from re-sharpening
+     (a visible flash) as the zoom starts and ends. */
   @media (hover: hover) and (pointer: fine) {
-    .entry-row:hover & {
+    will-change: transform;
+
+    .entry-media:hover & {
       transform: scale(1.03);
     }
   }
@@ -975,14 +1021,8 @@ html:active-view-transition-type(theme) {
     border-radius: var(--radius-sm);
     /* A gold-plated pad: the accent with a faint top highlight. */
     background: linear-gradient(rgb(255 255 255 / 0.14), transparent 60%) var(--accent);
-    /* inset (not transform) is deliberate: anchor positions only exist as inset,
-       and this one small box costs almost nothing to lay out. */
-    transition: inset 200ms var(--ease-out);
-  }
-
-  /* Keyboard moves are instant; only pointer clicks slide the highlight. */
-  &:has(input:focus-visible)::before {
-    transition: none;
+    /* The slide is played by FilterTabs in site.js: Firefox (and Zen) don't
+       transition anchor() insets when the anchor moves to another tab. */
   }
 
   @media (min-width: 768px) {
@@ -1050,9 +1090,15 @@ html:active-view-transition-type(theme) {
     display: none;
   }
 
-  /* Rows reappearing from display:none would replay their staggered entrance
-     on every filter click; once the filter is in use, show them at once. */
-  &:has(.filter-tabs:hover, .filter-tab input:focus-visible, .filter-tab input:checked:not([value="all"])) .entry-row {
+  /* Once the filter has been used (site.js sets data-filtered), rows that
+     come back from display:none fade in together in 220ms instead of replaying
+     the page's staggered entrance.
+     Keyboard arrowing through the tabs shows results at once. */
+  &[data-filtered] .entry-row {
+    animation: filter-in 220ms var(--ease-out) both;
+  }
+
+  &[data-filtered]:has(.filter-tab input:focus-visible) .entry-row {
     animation: none;
   }
 }
@@ -1768,8 +1814,26 @@ html:active-view-transition-type(theme) {
 
 @layer utilities {
 
+/* Body copy is justified. Light hyphenation keeps the word gaps even
+   without chopping words: only words of 8+ letters break, keeping 4 on
+   each side, and never on consecutive lines (Safari reads the -webkit-
+   limits; the others use hyphenate-limit-chars). Phone columns (~35
+   characters) allow 6-letter words, or the gaps open too wide. */
 .prose {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  -webkit-hyphenate-limit-before: 3;
+  -webkit-hyphenate-limit-after: 3;
+  -webkit-hyphenate-limit-lines: 1;
   text-wrap: pretty;
+
+  @media (min-width: 768px) {
+    hyphenate-limit-chars: 8 4 4;
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
+  }
 }
 
 .tabular-nums {
@@ -1898,6 +1962,12 @@ html:active-view-transition-type(theme) {
     }
   }
 
+  @keyframes filter-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   .mobile-nav,
   .mobile-nav:popover-open {
     translate: none;
@@ -1907,12 +1977,11 @@ html:active-view-transition-type(theme) {
     }
   }
 
-  .media-img,
-  .filter-tabs::before {
+  .media-img {
     transition: none;
   }
 
-  .entry-row:hover .media-img {
+  .entry-media:hover .media-img {
     transform: none;
   }
 
