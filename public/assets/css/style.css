@@ -264,18 +264,19 @@ body::after {
   }
 }
 
-/* Lead titles rise out of a mask: the clip's bottom edge tracks the
-   translate exactly, so the type appears from its own baseline. The slack
-   (-30%/-5%) keeps ascenders, descenders and italics unclipped. Fill is
-   backwards only, so no clip-path stays on the title afterwards. */
+/* Lead titles rise out of a mask. The clip's bottom inset shrinks by the
+   same amount the title rises, so the mask edge holds still 0.1em under the
+   title's final box and the type appears from its own baseline, whatever
+   the line count. The em slack keeps ascenders and descenders unclipped.
+   Fill is both, so the title keeps its last clip at rest. */
 @keyframes mask-rise {
   from {
     transform: translateY(100%);
-    clip-path: inset(-30% -5% 100% -5%);
+    clip-path: inset(-0.3em -0.1em calc(100% - 0.1em) -0.1em);
   }
 
   to {
-    clip-path: inset(-30% -5% -30% -5%);
+    clip-path: inset(-0.3em -0.1em -0.1em -0.1em);
   }
 }
 
