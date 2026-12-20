@@ -70,7 +70,7 @@
     <link rel="modulepreload" href="/assets/js/warehouse.js">
     <script type="speculationrules">
       {
-        "prerender": [
+        "prefetch": [
           {
             "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/*.pdf" } }] },
             "eagerness": "moderate"
@@ -117,8 +117,8 @@
     <main id="main" class="site-main">
       <div class="meta-bar">
         <div class="container meta-bar-inner">
-          <span>Robotics &amp; Physical AI</span>
-          <span>New Delhi, India</span>
+          <span data-component="scramble">Robotics &amp; Physical AI</span>
+          <span data-component="scramble">New Delhi, India</span>
         </div>
       </div>
 

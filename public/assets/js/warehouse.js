@@ -41,6 +41,14 @@ function dist2(ax, ay, bx, by) {
   return Math.hypot(bx - ax, by - ay);
 }
 
+function pathLength(points) {
+  let length = 0;
+  for (let i = 1; i < points.length; i++) {
+    length += dist2(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+  }
+  return length;
+}
+
 function moveLinear(current, target, speed, dt) {
   const delta = target - current;
   const step = speed * dt;
@@ -83,17 +91,15 @@ class GridMap {
   ];
 
   fence = { x0: 13, x1: 18, y0: 6, y1: 10 };
+  // Nav2 keepout zone: the walkway behind the inbound conveyor. Open floor to
+  // the LiDAR, but robots are never routed or sent there.
+  keepout = { x0: 9, x1: 19, y0: 0, y1: 0 };
 
-  static #DIRECTIONS = [
-    [1, 0, 1],
-    [-1, 0, 1],
-    [0, 1, 1],
-    [0, -1, 1],
-    [1, 1, Math.SQRT2],
-    [1, -1, Math.SQRT2],
-    [-1, 1, Math.SQRT2],
-    [-1, -1, Math.SQRT2],
-  ];
+  /** True where a robot may be sent: free floor outside the keepout zone. */
+  isNavigable(cx, cy) {
+    const k = this.keepout;
+    return !this.isBlocked(cx, cy) && !(cx >= k.x0 && cx <= k.x1 && cy >= k.y0 && cy <= k.y1);
+  }
 
   isBlocked(cx, cy) {
     if (cx < 0 || cx >= this.cols || cy < 0 || cy >= this.rows) {
@@ -123,7 +129,7 @@ class GridMap {
     const startX = clamp(Math.floor(worldX), 0, this.cols - 1);
     const startY = clamp(Math.floor(worldY), 0, this.rows - 1);
 
-    if (!this.isBlocked(startX, startY)) {
+    if (this.isNavigable(startX, startY)) {
       return { x: startX, y: startY };
     }
 
@@ -132,7 +138,7 @@ class GridMap {
 
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
-        if (this.isBlocked(x, y)) {
+        if (!this.isNavigable(x, y)) {
           continue;
         }
 
@@ -146,105 +152,6 @@ class GridMap {
     }
 
     return bestCell ?? { x: this.parkCell.x, y: this.parkCell.y };
-  }
-
-  /** Computes an 8-way A* path preventing diagonal corner cutting. */
-  planPath(start, goal) {
-    if (this.isBlocked(goal.x, goal.y)) {
-      return null;
-    }
-
-    if (start.x === goal.x && start.y === goal.y) {
-      return [{ x: start.x, y: start.y }];
-    }
-
-    const total = this.cols * this.rows;
-    const keyOf = (x, y) => y * this.cols + x;
-    const octile = (ax, ay, bx, by) => {
-      const dx = Math.abs(bx - ax);
-      const dy = Math.abs(by - ay);
-      return dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy);
-    };
-
-    const gScore = new Float64Array(total).fill(Infinity);
-    const fScore = new Float64Array(total).fill(Infinity);
-    const cameFrom = new Int32Array(total).fill(-1);
-    const closed = new Uint8Array(total);
-    const inOpen = new Uint8Array(total);
-
-    const startKey = keyOf(start.x, start.y);
-    const goalKey = keyOf(goal.x, goal.y);
-
-    gScore[startKey] = 0;
-    fScore[startKey] = octile(start.x, start.y, goal.x, goal.y);
-
-    const open = [startKey];
-    inOpen[startKey] = 1;
-
-    while (open.length > 0) {
-      let bestIndex = 0;
-
-      for (let i = 1; i < open.length; i++) {
-        if (fScore[open[i]] < fScore[open[bestIndex]]) {
-          bestIndex = i;
-        }
-      }
-
-      const current = open.splice(bestIndex, 1)[0];
-      inOpen[current] = 0;
-
-      if (current === goalKey) {
-        return this.#reconstructPath(cameFrom, current);
-      }
-
-      closed[current] = 1;
-      const cx = current % this.cols;
-      const cy = Math.floor(current / this.cols);
-
-      for (const [dx, dy, stepCost] of GridMap.#DIRECTIONS) {
-        const nx = cx + dx;
-        const ny = cy + dy;
-
-        if (this.isBlocked(nx, ny)) {
-          continue;
-        }
-
-        if (dx !== 0 && dy !== 0 && (this.isBlocked(cx + dx, cy) || this.isBlocked(cx, cy + dy))) {
-          continue;
-        }
-
-        const neighborKey = keyOf(nx, ny);
-
-        if (closed[neighborKey]) {
-          continue;
-        }
-
-        const tentative = gScore[current] + stepCost;
-
-        if (tentative < gScore[neighborKey]) {
-          cameFrom[neighborKey] = current;
-          gScore[neighborKey] = tentative;
-          fScore[neighborKey] = tentative + octile(nx, ny, goal.x, goal.y);
-
-          if (!inOpen[neighborKey]) {
-            open.push(neighborKey);
-            inOpen[neighborKey] = 1;
-          }
-        }
-      }
-    }
-
-    return null;
-  }
-
-  routeLength(points) {
-    let length = 0;
-
-    for (let i = 1; i < points.length; i++) {
-      length += dist2(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
-    }
-
-    return length;
   }
 
   /** Marches a LiDAR ray and refines the obstacle boundary using binary bisection. */
@@ -291,18 +198,167 @@ class GridMap {
       this.isBlocked(Math.floor(x), Math.floor(y))
     );
   }
+}
 
-  #reconstructPath(cameFrom, endKey) {
-    const path = [];
-    let current = endKey;
+/**
+ * Nav2-style costmap and global planner on a 0.25 m grid.
+ *
+ * Static layer: shelves, conveyors and the arm fence from GridMap are lethal.
+ * Inflation layer: cost falls off with distance d from the nearest obstacle,
+ * using Nav2's formula 252 * e^(-scaling * (d - robot radius)), out to the
+ * inflation radius. A* weighs each step by that cost (like Smac 2D's travel
+ * cost multiplier), so plans keep to the middle of aisles; Nav2's simple
+ * smoother then rounds the grid corners.
+ */
+class Costmap {
+  static RESOLUTION = 0.25;
+  static ROBOT_RADIUS = 0.42;
+  static INFLATION_RADIUS = 1.0;
+  static #COST_SCALING = 3.0;
+  static #TRAVEL_MULTIPLIER = 2.0;
+  static INSCRIBED = 253;
+  static #LETHAL = 254;
 
-    while (current !== -1) {
-      path.push({ x: current % this.cols, y: Math.floor(current / this.cols) });
-      current = cameFrom[current];
+  cols;
+  rows;
+  /** Cost 0-254 per cell; 253 and up is in collision for the robot's centre. */
+  cost;
+  /** Distance in metres from each cell centre to the nearest obstacle. */
+  clearance;
+
+  /** @param {GridMap} map */
+  constructor(map) {
+    const res = Costmap.RESOLUTION;
+    this.cols = Math.round(map.cols / res);
+    this.rows = Math.round(map.rows / res);
+    this.cost = new Uint8Array(this.cols * this.rows);
+    this.clearance = new Float32Array(this.cols * this.rows);
+
+    // Anything off the map counts as an obstacle, like the map's walls.
+    const isObstacle = (cx, cy) =>
+      cx < 0 || cy < 0 || cx >= this.cols || cy >= this.rows || map.isBlocked(Math.floor(cx * res), Math.floor(cy * res));
+    const reach = Math.ceil(Costmap.INFLATION_RADIUS / res);
+
+    for (let cy = 0; cy < this.rows; cy++) {
+      for (let cx = 0; cx < this.cols; cx++) {
+        let nearest = Infinity;
+        for (let oy = -reach; oy <= reach; oy++) {
+          for (let ox = -reach; ox <= reach; ox++) {
+            if (isObstacle(cx + ox, cy + oy)) {
+              nearest = Math.min(nearest, Math.hypot(ox, oy) * res);
+            }
+          }
+        }
+
+        const i = cy * this.cols + cx;
+        this.clearance[i] = nearest;
+        this.cost[i] =
+          nearest === 0 || !map.isNavigable(Math.floor(cx * res), Math.floor(cy * res)) ? Costmap.#LETHAL
+          : nearest <= Costmap.ROBOT_RADIUS ? Costmap.INSCRIBED
+          : nearest > Costmap.INFLATION_RADIUS ? 0
+          : Math.floor(252 * Math.exp(-Costmap.#COST_SCALING * (nearest - Costmap.ROBOT_RADIUS)));
+      }
+    }
+  }
+
+  #index(x, y) {
+    const cx = clamp(Math.floor(x / Costmap.RESOLUTION), 0, this.cols - 1);
+    const cy = clamp(Math.floor(y / Costmap.RESOLUTION), 0, this.rows - 1);
+    return cy * this.cols + cx;
+  }
+
+  clearanceAt(x, y) {
+    return this.clearance[this.#index(x, y)];
+  }
+
+  /**
+   * Plans from one world point to another. Returns smoothed world points,
+   * starting at `from` and ending exactly on `to`, or null if unreachable.
+   */
+  plan(from, to) {
+    const { cols } = this;
+    const res = Costmap.RESOLUTION;
+    const start = this.#index(from.x, from.y);
+    const goal = this.#index(to.x, to.y);
+    if (this.cost[goal] >= Costmap.INSCRIBED) {
+      return null;
     }
 
-    path.reverse();
-    return path;
+    const gx = goal % cols;
+    const gy = Math.floor(goal / cols);
+    const heuristic = (i) => {
+      const dx = Math.abs((i % cols) - gx);
+      const dy = Math.abs(Math.floor(i / cols) - gy);
+      return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) * res;
+    };
+
+    const g = new Float64Array(this.cost.length).fill(Infinity);
+    const cameFrom = new Int32Array(this.cost.length).fill(-1);
+    const open = new Set([start]);
+    const f = new Map([[start, heuristic(start)]]);
+    g[start] = 0;
+
+    while (open.size > 0) {
+      let current = -1;
+      for (const i of open) {
+        if (current === -1 || f.get(i) < f.get(current)) current = i;
+      }
+      if (current === goal) {
+        return this.#smooth(this.#trace(cameFrom, goal, from, to));
+      }
+      open.delete(current);
+
+      const x = current % cols;
+      const y = Math.floor(current / cols);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const next = ny * cols + nx;
+          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= cols || ny >= this.rows || this.cost[next] >= Costmap.INSCRIBED) {
+            continue;
+          }
+
+          const step = Math.hypot(dx, dy) * res * (1 + (Costmap.#TRAVEL_MULTIPLIER * this.cost[next]) / 252);
+          if (g[current] + step < g[next]) {
+            g[next] = g[current] + step;
+            cameFrom[next] = current;
+            f.set(next, g[next] + heuristic(next));
+            open.add(next);
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  #trace(cameFrom, goal, from, to) {
+    const res = Costmap.RESOLUTION;
+    const points = [];
+    for (let i = goal; i !== -1; i = cameFrom[i]) {
+      points.push({ x: ((i % this.cols) + 0.5) * res, y: (Math.floor(i / this.cols) + 0.5) * res });
+    }
+    points.reverse();
+    points[0] = { ...from };
+    points[points.length - 1] = { ...to };
+    return points;
+  }
+
+  /** Nav2 simple_smoother: pull each point toward its neighbours, never into collision. */
+  #smooth(points) {
+    const smooth = points.map((p) => ({ ...p }));
+    for (let pass = 0; pass < 60; pass++) {
+      for (let i = 1; i < smooth.length - 1; i++) {
+        const p = smooth[i];
+        const x = p.x + 0.2 * (points[i].x - p.x) + 0.3 * (smooth[i - 1].x + smooth[i + 1].x - 2 * p.x);
+        const y = p.y + 0.2 * (points[i].y - p.y) + 0.3 * (smooth[i - 1].y + smooth[i + 1].y - 2 * p.y);
+        if (this.cost[this.#index(x, y)] < Costmap.INSCRIBED) {
+          p.x = x;
+          p.y = y;
+        }
+      }
+    }
+    return smooth;
   }
 }
 
@@ -630,9 +686,11 @@ class KinematicArm {
 }
 
 /**
- * Encapsulates the differential-drive Autonomous Mobile Robot (AMR),
- * handling smooth velocity profiling, corner look-ahead, docking heading,
- * LiDAR turret rotation, and motion breadcrumbs.
+ * The differential-drive AMR. It follows the costmap's global plan with
+ * Nav2's Regulated Pure Pursuit controller: steer for a lookahead point on
+ * the path, rotate in place when facing away from it, and slow down for tight
+ * turns, nearby obstacles and the goal. Acceleration limits play the part of
+ * Nav2's velocity smoother. Also owns the LiDAR turret and motion trail.
  */
 class MobileRobot {
   static LENGTH = 1.1;
@@ -643,6 +701,15 @@ class MobileRobot {
 
   static #ACCEL = 6.2;
   static #DECEL = 7.6;
+  static #MAX_TURN_RATE = 3.6;
+  // Regulated Pure Pursuit parameters (names follow Nav2's).
+  static #LOOKAHEAD_TIME = 0.6;
+  static #MIN_LOOKAHEAD = 0.3;
+  static #MAX_LOOKAHEAD = 1.3;
+  static #ROTATE_TO_HEADING_MIN_ANGLE = 0.8;
+  static #REGULATED_MIN_RADIUS = 1.2;
+  static #COST_SCALING_DIST = 1.0;
+  static #GOAL_TOLERANCE = 0.05;
 
   x;
   y;
@@ -651,7 +718,10 @@ class MobileRobot {
   prevSpeed = 0;
   braking = false;
   dockHeading = -Math.PI / 2;
+  /** Global plan in world metres; the controller prunes it as it drives. */
   path = [];
+  /** Pure-pursuit lookahead point, or null when not driving. */
+  carrot = null;
   goalCell;
   driving = false;
   carrying = false;
@@ -664,9 +734,15 @@ class MobileRobot {
   #trailAccum = 0;
 
   #map;
+  #costmap;
 
-  constructor(map) {
+  /**
+   * @param {GridMap} map
+   * @param {Costmap} costmap
+   */
+  constructor(map, costmap) {
     this.#map = map;
+    this.#costmap = costmap;
     this.x = map.parkCell.x + 0.5;
     this.y = map.parkCell.y + 0.5;
     this.goalCell = { x: map.parkCell.x, y: map.parkCell.y };
@@ -675,8 +751,7 @@ class MobileRobot {
 
   sendTo(cell, reducedMotion, preferredHeading) {
     const safeGoal = this.#map.findNearestFreeCell(cell.x + 0.5, cell.y + 0.5);
-    const startCell = this.#map.findNearestFreeCell(this.x, this.y);
-    const path = this.#map.planPath(startCell, safeGoal);
+    const path = this.#costmap.plan({ x: this.x, y: this.y }, { x: safeGoal.x + 0.5, y: safeGoal.y + 0.5 });
 
     if (!path) {
       return false;
@@ -684,17 +759,13 @@ class MobileRobot {
 
     this.goalCell = safeGoal;
     this.dockHeading = this.#resolveDockHeading(safeGoal, preferredHeading);
-
-    const worldPoints = [
-      { x: this.x, y: this.y },
-      ...path.slice(1).map((node) => ({ x: node.x + 0.5, y: node.y + 0.5 })),
-    ];
-    this.routeMetres = this.#map.routeLength(worldPoints);
+    this.routeMetres = pathLength(path);
 
     if (reducedMotion) {
       this.x = safeGoal.x + 0.5;
       this.y = safeGoal.y + 0.5;
       this.path = [];
+      this.carrot = null;
       this.speed = 0;
       this.braking = false;
       this.driving = false;
@@ -706,15 +777,15 @@ class MobileRobot {
       return true;
     }
 
-    this.path = path.slice(1);
-    this.driving = this.path.length > 0;
+    this.path = path;
+    this.driving = path.length > 1;
     return true;
   }
 
   update(dt) {
     this.prevSpeed = this.speed;
 
-    if (this.driving && this.path.length > 0) {
+    if (this.driving) {
       this.#updateDriving(dt);
     } else {
       this.#updateDocked(dt);
@@ -751,85 +822,57 @@ class MobileRobot {
   }
 
   #updateDriving(dt) {
-    const nextCell = this.path[0];
-    const tx = nextCell.x + 0.5;
-    const ty = nextCell.y + 0.5;
-    const isFinalWaypoint = this.path.length === 1;
+    const R = MobileRobot;
+    const path = this.path;
 
-    let remaining = dist2(this.x, this.y, tx, ty);
-    for (let i = 1; i < this.path.length; i++) {
-      remaining += dist2(
-        this.path[i - 1].x + 0.5,
-        this.path[i - 1].y + 0.5,
-        this.path[i].x + 0.5,
-        this.path[i].y + 0.5,
-      );
-    }
-
-    let aimX = tx;
-    let aimY = ty;
-    const distToNext = dist2(this.x, this.y, tx, ty);
-
-    if (!isFinalWaypoint && distToNext < 0.42) {
-      const after = this.path[1];
-      const blend = clamp((0.42 - distToNext) / 0.42, 0, 0.55);
-      aimX = lerp(tx, after.x + 0.5, blend);
-      aimY = lerp(ty, after.y + 0.5, blend);
-    }
-
-    const dx = aimX - this.x;
-    const dy = aimY - this.y;
-    const distAim = Math.hypot(dx, dy);
-
-    let alignFactor = 1.0;
-
-    if (distAim > 1e-4) {
-      const desiredHeading = Math.atan2(dy, dx);
-      const diff = wrapAngle(desiredHeading - this.heading);
-      const maxTurn = (this.speed > 1.2 ? 5.6 : 7.2) * dt;
-      this.heading = wrapAngle(this.heading + clamp(diff, -maxTurn, maxTurn));
-      alignFactor = clamp(0.28 + 0.72 * Math.max(0, Math.cos(diff)), 0.28, 1.0);
-    }
-
-    let turnSlowdown = 1.0;
-
-    if (!isFinalWaypoint) {
-      const a1 = Math.atan2(ty - this.y, tx - this.x);
-      const nextAfter = this.path[1];
-      const a2 = Math.atan2(nextAfter.y + 0.5 - ty, nextAfter.x + 0.5 - tx);
-      const cornerAngle = Math.abs(wrapAngle(a2 - a1));
-
-      if (cornerAngle > 0.35 && distToNext < 0.85) {
-        turnSlowdown = lerp(1.0, 0.58, clamp(cornerAngle / (Math.PI * 0.65), 0, 1));
+    // Drop the part of the plan already behind the robot.
+    let closest = 0;
+    for (let i = 1; i < Math.min(path.length, 12); i++) {
+      if (dist2(this.x, this.y, path[i].x, path[i].y) < dist2(this.x, this.y, path[closest].x, path[closest].y)) {
+        closest = i;
       }
     }
+    path.splice(0, closest);
 
-    const brakeCap = Math.sqrt(2 * MobileRobot.#DECEL * Math.max(0.02, remaining));
-    const targetSpeed = Math.min(MobileRobot.MAX_SPEED * alignFactor * turnSlowdown, brakeCap);
-    const accelRate = targetSpeed >= this.speed ? MobileRobot.#ACCEL : MobileRobot.#DECEL;
-
-    this.speed = moveLinear(this.speed, targetSpeed, accelRate, dt);
-    this.braking = targetSpeed < this.prevSpeed - 0.08 && this.speed > 0.2;
-
-    const step = this.speed * dt;
-    const rawDist = Math.hypot(tx - this.x, ty - this.y);
-
-    if (!isFinalWaypoint && rawDist <= Math.max(step, 0.22)) {
-      this.path.shift();
-    } else if (isFinalWaypoint && rawDist <= Math.max(step, 0.02)) {
-      this.x = tx;
-      this.y = ty;
-      this.path.shift();
-      this.driving = false;
-      this.speed = 0;
-      this.braking = false;
-    } else if (distAim > 1e-4) {
-      const advance = Math.min(step, rawDist);
-      this.x += (dx / distAim) * advance;
-      this.y += (dy / distAim) * advance;
+    const goal = path.at(-1);
+    if (dist2(this.x, this.y, goal.x, goal.y) < R.#GOAL_TOLERANCE) {
+      Object.assign(this, { x: goal.x, y: goal.y, path: [], carrot: null, driving: false, speed: 0, braking: false });
+      return;
     }
 
-    this.#trailAccum += step;
+    // The carrot: the first plan point a speed-scaled lookahead away.
+    const lookahead = clamp(this.speed * R.#LOOKAHEAD_TIME, R.#MIN_LOOKAHEAD, R.#MAX_LOOKAHEAD);
+    this.carrot = path.find((p) => dist2(this.x, this.y, p.x, p.y) >= lookahead) ?? goal;
+
+    // The carrot in the robot's own frame (x ahead, y to the left).
+    const dx = this.carrot.x - this.x;
+    const dy = this.carrot.y - this.y;
+    const ahead = dx * Math.cos(this.heading) + dy * Math.sin(this.heading);
+    const left = -dx * Math.sin(this.heading) + dy * Math.cos(this.heading);
+    const curvature = (2 * left) / (ahead * ahead + left * left);
+    const rotateFirst = Math.abs(Math.atan2(left, ahead)) > R.#ROTATE_TO_HEADING_MIN_ANGLE;
+
+    let targetSpeed = 0;
+    if (!rotateFirst) {
+      const radius = 1 / Math.abs(curvature);
+      const clearance = this.#costmap.clearanceAt(this.x, this.y);
+      targetSpeed =
+        R.MAX_SPEED *
+        Math.min(1, radius / R.#REGULATED_MIN_RADIUS) *
+        clamp(clearance / R.#COST_SCALING_DIST, 0.2, 1);
+      targetSpeed = Math.min(targetSpeed, Math.sqrt(2 * R.#DECEL * pathLength([{ x: this.x, y: this.y }, ...path])));
+    }
+
+    this.speed = moveLinear(this.speed, targetSpeed, targetSpeed >= this.speed ? R.#ACCEL : R.#DECEL, dt);
+    this.braking = targetSpeed < this.prevSpeed - 0.08 && this.speed > 0.2;
+
+    // Differential drive: turn rate is speed times curvature, or a spin in place.
+    const turnRate = rotateFirst ? Math.sign(left) * R.#MAX_TURN_RATE : this.speed * curvature;
+    this.heading = wrapAngle(this.heading + clamp(turnRate, -R.#MAX_TURN_RATE, R.#MAX_TURN_RATE) * dt);
+    this.x += Math.cos(this.heading) * this.speed * dt;
+    this.y += Math.sin(this.heading) * this.speed * dt;
+
+    this.#trailAccum += this.speed * dt;
     if (this.#trailAccum >= 0.34) {
       this.#trailAccum = 0;
       this.trail.push({ x: this.x, y: this.y, life: 1.0 });
@@ -864,12 +907,16 @@ class MobileRobot {
 class WarehouseRenderer {
   #ctx;
   #map;
+  #costmap;
   #robot;
   #arm;
+  /** The inflation layer as an image, tinted for the current theme. */
+  #halo = { color: '', canvas: null };
 
-  constructor(ctx, map, robot, arm) {
+  constructor(ctx, map, costmap, robot, arm) {
     this.#ctx = ctx;
     this.#map = map;
+    this.#costmap = costmap;
     this.#robot = robot;
     this.#arm = arm;
   }
@@ -898,6 +945,7 @@ class WarehouseRenderer {
     );
     this.#drawOutboundConveyor(c, px, state.beltOffset);
     this.#drawCellFence(c, px);
+    this.#drawInflation(c);
 
     const slidingInbound = !!(state.inboundParcel && state.isPicking && state.pickSlide > 0);
     if (state.inboundParcel && !slidingInbound) {
@@ -1414,13 +1462,42 @@ class WarehouseRenderer {
     }
   }
 
+  /** The costmap's inflation layer, like RViz: a halo that fades with cost. */
+  #drawInflation(c) {
+    if (this.#halo.color !== c.muted) {
+      const { cols, rows, cost } = this.#costmap;
+      const canvas = document.createElement('canvas');
+      canvas.width = cols;
+      canvas.height = rows;
+      const ctx = canvas.getContext('2d');
+      const image = ctx.createImageData(cols, rows);
+      cost.forEach((value, i) => {
+        image.data[i * 4 + 3] = value >= Costmap.INSCRIBED ? 0 : value;
+      });
+      ctx.putImageData(image, 0, 0);
+      // Keep the cost as alpha, take the colour from the theme.
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = c.muted;
+      ctx.fillRect(0, 0, cols, rows);
+      this.#halo = { color: c.muted, canvas };
+    }
+
+    const ctx = this.#ctx;
+    ctx.save();
+    ctx.globalAlpha = c.isDark ? 0.16 : 0.12;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.#halo.canvas, 0, 0, this.#map.cols, this.#map.rows);
+    ctx.restore();
+  }
+
+  /** Global plan (dashed), goal reticle, and the pure-pursuit carrot. */
   #drawPlannedRoute(c, px, time) {
-    if (this.#robot.path.length === 0) {
+    const { path, carrot, goalCell } = this.#robot;
+    if (path.length === 0) {
       return;
     }
 
     const ctx = this.#ctx;
-
     ctx.save();
     ctx.strokeStyle = c.accent;
     ctx.lineWidth = 1.45 * px;
@@ -1428,14 +1505,31 @@ class WarehouseRenderer {
     ctx.lineDashOffset = -(time * 0.9);
     ctx.beginPath();
     ctx.moveTo(this.#robot.x, this.#robot.y);
-    for (const node of this.#robot.path) {
-      ctx.lineTo(node.x + 0.5, node.y + 0.5);
+    for (const point of path) {
+      ctx.lineTo(point.x, point.y);
     }
     ctx.stroke();
     ctx.restore();
 
-    const gx = this.#robot.goalCell.x + 0.5;
-    const gy = this.#robot.goalCell.y + 0.5;
+    if (carrot) {
+      ctx.save();
+      ctx.strokeStyle = c.accent;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = px;
+      ctx.beginPath();
+      ctx.moveTo(this.#robot.x, this.#robot.y);
+      ctx.lineTo(carrot.x, carrot.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = c.accent;
+      ctx.beginPath();
+      ctx.arc(carrot.x, carrot.y, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const gx = goalCell.x + 0.5;
+    const gy = goalCell.y + 0.5;
     ctx.strokeStyle = c.accent;
     ctx.lineWidth = 1.25 * px;
     ctx.beginPath();
@@ -1906,7 +2000,8 @@ export class WarehouseFloor extends Component {
   static #checksCompleted = false;
 
   #map = new GridMap();
-  #robot = new MobileRobot(this.#map);
+  #costmap = new Costmap(this.#map);
+  #robot = new MobileRobot(this.#map, this.#costmap);
   #arm = new KinematicArm();
 
   #renderer;
@@ -1956,7 +2051,7 @@ export class WarehouseFloor extends Component {
       WarehouseFloor.#checksCompleted = true;
     }
 
-    this.#renderer = new WarehouseRenderer(ctx, this.#map, this.#robot, this.#arm);
+    this.#renderer = new WarehouseRenderer(ctx, this.#map, this.#costmap, this.#robot, this.#arm);
 
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     this.#reducedMotion = reduceMotion.matches;
@@ -2418,8 +2513,9 @@ export class WarehouseFloor extends Component {
   }
 
   #runSelfChecks() {
-    const pickPath = this.#map.planPath(this.#map.parkCell, this.#map.pickCell);
-    const handoffPath = this.#map.planPath(this.#map.parkCell, this.#map.handoffCell);
+    const centre = (cell) => ({ x: cell.x + 0.5, y: cell.y + 0.5 });
+    const pickPath = this.#costmap.plan(centre(this.#map.parkCell), centre(this.#map.pickCell));
+    const handoffPath = this.#costmap.plan(centre(this.#map.parkCell), centre(this.#map.handoffCell));
 
     console.assert(
       Boolean(pickPath && pickPath.length > 0),

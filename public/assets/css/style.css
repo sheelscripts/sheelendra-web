@@ -46,7 +46,6 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* Page reveals move on one critically damped spring (Apple's damping 1.0,
      response 0.35s), sampled into linear(): fast off the mark, no overshoot,
      settled at 446ms. Every reveal shares it; order comes from delays only. */
@@ -265,6 +264,28 @@ body::after {
   }
 }
 
+/* Lead titles rise out of a mask: the clip's bottom edge tracks the
+   translate exactly, so the type appears from its own baseline. The slack
+   (-30%/-5%) keeps ascenders, descenders and italics unclipped. Fill is
+   backwards only, so no clip-path stays on the title afterwards. */
+@keyframes mask-rise {
+  from {
+    transform: translateY(100%);
+    clip-path: inset(-30% -5% 100% -5%);
+  }
+
+  to {
+    clip-path: inset(-30% -5% -30% -5%);
+  }
+}
+
+/* Rules draw in from the left, under the content they divide. */
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes filter-in {
   from {
     opacity: 0;
@@ -351,7 +372,7 @@ html:active-view-transition-type(theme) {
 /* Page titles share the hero's serif voice, sized to stay one clear step
    above the entry titles without dwarfing the home hero. */
 .page-title {
-  animation: rise-in var(--reveal) both;
+  animation: mask-rise var(--reveal) both;
   font-family: var(--font-display);
   font-size: clamp(2.125rem, 3.6vw, 3rem);
   font-weight: 400;
@@ -428,7 +449,7 @@ html:active-view-transition-type(theme) {
   text-transform: uppercase;
   color: var(--text);
   white-space: nowrap;
-  transition: color 200ms var(--ease-out);
+  transition: color 180ms var(--ease-out);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -586,6 +607,16 @@ html:active-view-transition-type(theme) {
     @starting-style {
       opacity: 0;
       translate: 0 -8px;
+    }
+  }
+
+  /* Browsers without `overlay` (Firefox, Zen) hide a closing popover at once.
+     MenuExit in site.js sets data-closing just before it hides, which keeps
+     the menu drawn (and click-through) for its 150ms exit. */
+  @supports not (overlay: auto) {
+    &[data-closing] {
+      display: block;
+      pointer-events: none;
     }
   }
 }
@@ -804,14 +835,25 @@ html:active-view-transition-type(theme) {
 /* Image + text rows used by the Experience, Projects and About pages. */
 
 .entry-row {
+  position: relative;
   display: grid;
   gap: 24px;
   padding-block: 40px;
-  border-top: 1px solid var(--border);
   /* Rows follow the page title; gaps shrink (60, 40, 25ms) so the list reads
      as one wave, and the first row travels furthest. */
   --rise: 6px;
   animation: rise-in var(--reveal) var(--row-delay, 70ms) both;
+
+  /* The top rule draws in with the row. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background-color: var(--border);
+    transform-origin: left center;
+    animation: draw-line var(--reveal) var(--row-delay, 70ms) both;
+  }
 
   &:nth-child(1) { --rise: 8px; }
   &:nth-child(2) { --row-delay: 110ms; }
@@ -1045,7 +1087,7 @@ html:active-view-transition-type(theme) {
   color: var(--text-soft);
   white-space: nowrap;
   cursor: pointer;
-  transition: color 220ms var(--ease-out);
+  transition: color 180ms var(--ease-out);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -1096,10 +1138,58 @@ html:active-view-transition-type(theme) {
      Keyboard arrowing through the tabs shows results at once. */
   &[data-filtered] .entry-row {
     animation: filter-in 220ms var(--ease-out) both;
+
+    /* During a filter view transition the rows slide and fade there instead. */
+    html:active-view-transition-type(filter) & {
+      animation: none;
+    }
   }
 
   &[data-filtered]:has(.filter-tab input:focus-visible) .entry-row {
     animation: none;
+  }
+}
+
+/* Filter view transition (FilterTabs.#morph): rows that stay slide on the
+   site's spring, leaving rows fade out fast, arriving rows fade in. */
+html:active-view-transition-type(filter) {
+  &::view-transition-group(*) {
+    animation-duration: 446ms;
+    animation-timing-function: linear(0, 0.041 4%, 0.135 8%, 0.25 12%, 0.394 17%, 0.525 22%, 0.655 28%, 0.769 35%, 0.858 43%, 0.919 52%, 0.958 62%, 0.981 74%, 0.992 87%, 1);
+  }
+
+  &::view-transition-old(*):only-child {
+    animation: vt-fade-out 150ms var(--ease-out) both;
+  }
+
+  &::view-transition-new(*):only-child {
+    animation: vt-fade-in 220ms var(--ease-out) both;
+  }
+
+  /* The pad slides itself (FilterTabs); show only the live tabs. */
+  &::view-transition-old(filter-tabs) {
+    display: none;
+  }
+
+  &::view-transition-new(filter-tabs) {
+    animation: none;
+  }
+
+  /* The rest of the page keeps the usual 220ms cross-fade. */
+  &::view-transition-group(root) {
+    animation-duration: 220ms;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -1186,6 +1276,13 @@ html:active-view-transition-type(theme) {
   border-bottom: 1px solid var(--border-faint);
 }
 
+/* The decoding labels fade in, so the first frame never shows the real text
+   before site.js starts scrambling it. */
+[data-component="scramble"] {
+  --rise: 0px;
+  animation: rise-in var(--reveal) both;
+}
+
 .meta-bar-inner {
   display: flex;
   align-items: center;
@@ -1235,8 +1332,7 @@ html:active-view-transition-type(theme) {
 
 .hero-headline {
   grid-area: headline;
-  --rise: 10px;
-  animation: rise-in var(--reveal) both;
+  animation: mask-rise var(--reveal) both;
   max-width: 26ch;
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 3vw, 2.2rem);
@@ -1505,10 +1601,13 @@ html:active-view-transition-type(theme) {
 }
 
 /* Meta and title read as one unit and lead; subtitle and links follow. */
-.detail-meta,
-.detail-title {
+.detail-meta {
   --rise: 10px;
   animation: rise-in var(--reveal) both;
+}
+
+.detail-title {
+  animation: mask-rise var(--reveal) both;
 }
 
 .detail-subtitle,
@@ -1945,6 +2044,18 @@ html:active-view-transition-type(theme) {
   }
 
   @keyframes filter-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes mask-rise {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes draw-line {
     from {
       opacity: 0;
     }
